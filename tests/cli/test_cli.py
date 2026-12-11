@@ -248,6 +248,15 @@ class Cli(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertNotIn("FAIL ", p.stdout)
 
+    def test_malformed_utf8_is_rejected_before_output(self):
+        base = json.dumps(load("book.json")).encode()
+        for invalid in (b'\x80', b'\xc0\xaf', b'\xed\xa0\x80', b'\xf4\x90\x80\x80'):
+            path = self.dir / "invalid-utf8.json"
+            path.write_bytes(base.replace(b'"AUCTION-1"', b'"' + invalid + b'"'))
+            p = run("demand", "--book", path)
+            self.assertEqual((p.returncode, p.stdout), (1, ""))
+            self.assertIn("INVALID_JSON", p.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

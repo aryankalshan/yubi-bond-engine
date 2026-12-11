@@ -74,7 +74,7 @@ class Engine:
             sys.exit(f"cannot run engine {self.executable}: {e}")
 
     def path(self, name, allowed):
-        if name not in allowed:
+        if not isinstance(name, str) or name not in allowed:
             raise BadRequest("file", f"unknown file '{name}'")
         p = self.data / name
         if not p.is_file():
@@ -87,8 +87,10 @@ class Engine:
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=ENGINE_TIMEOUT_S,
                                cwd=str(self.data))
-        except subprocess.TimeoutExpired:
-            return {"exit_code": None, "result": None, "diagnostics": [f"engine timed out after {ENGINE_TIMEOUT_S} s"],
+        except (subprocess.TimeoutExpired, OSError) as e:
+            message = (f"engine timed out after {ENGINE_TIMEOUT_S} s" if isinstance(e, subprocess.TimeoutExpired)
+                       else f"cannot run engine: {e}")
+            return {"exit_code": None, "result": None, "diagnostics": [message],
                     "command": self.display(cmd), "elapsed_ms": (time.perf_counter() - start) * 1000}
         elapsed = (time.perf_counter() - start) * 1000
         with self.lock:
@@ -142,7 +144,8 @@ def number(body, key, lo, hi, required=True):
     v = body.get(key)
     if v is None and not required:
         return None
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+    if (isinstance(v, bool) or not isinstance(v, (int, float))
+            or (isinstance(v, float) and not math.isfinite(v))):
         raise BadRequest(key, "expected a finite number")
     if not lo <= v <= hi:
         raise BadRequest(key, f"must be between {lo:g} and {hi:g}")
@@ -160,6 +163,20 @@ def reject_unknown(body, allowed):
     extra = sorted(set(body) - set(allowed))
     if extra:
         raise BadRequest(extra[0], "unknown field")
+
+
+def request_object(pairs):
+    """Reject ambiguous duplicate fields at every JSON object depth."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise BadRequest(key, "duplicate field")
+        obj[key] = value
+    return obj
+
+
+def reject_constant(value):
+    raise BadRequest("body", f"{value} is not a JSON number")
 
 
 class App:
@@ -335,11 +352,12 @@ def make_handler(app, allowed_hosts):
             if not 0 < length <= MAX_BODY:
                 return self.send(HTTPStatus.BAD_REQUEST, {"error": {"message": "missing or oversized body"}})
             try:
-                body = json.loads(self.rfile.read(length))
+                body = json.loads(self.rfile.read(length).decode("utf-8"),
+                                  object_pairs_hook=request_object, parse_constant=reject_constant)
                 if not isinstance(body, dict):
                     raise BadRequest("body", "expected a JSON object")
                 return self.send(HTTPStatus.OK, handler(body))
-            except json.JSONDecodeError:
+            except (ValueError, UnicodeError, RecursionError):
                 return self.send(HTTPStatus.BAD_REQUEST, {"error": {"field": "body", "message": "body is not JSON"}})
             except BadRequest as e:
                 return self.send(HTTPStatus.BAD_REQUEST, {"error": {"field": e.field, "message": str(e)}})

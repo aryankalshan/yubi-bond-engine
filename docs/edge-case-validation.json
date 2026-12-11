@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-11",
+  "branch": "edge-case-hardening",
+  "prepared_tag_unchanged": "submission-2023MT10693",
+  "prepared_commit_unchanged": "5a939e6c9e528480485cb09d3b210ea8c508b9ed",
+  "baseline": {
+    "checks": 37,
+    "failed": 11,
+    "failed_names": [
+      "lower supported date range",
+      "upper supported date range",
+      "upper zero-coupon date range",
+      "amortization scale face=1e-308",
+      "HTTP huge integer",
+      "HTTP list market filename",
+      "HTTP object portfolio filename",
+      "HTTP list book filename",
+      "HTTP invalid UTF-8",
+      "HTTP overlong integer token",
+      "HTTP duplicate request key"
+    ]
+  },
+  "after": {
+    "checks": 38,
+    "failed": 0,
+    "checks_by_name": [
+      {
+        "name": "lower supported date range",
+        "passed": true
+      },
+      {
+        "name": "upper supported date range",
+        "passed": true
+      },
+      {
+        "name": "upper zero-coupon date range",
+        "passed": true
+      },
+      {
+        "name": "amortization scale face=1e-308",
+        "passed": true
+      },
+      {
+        "name": "amortization scale face=1e+308",
+        "passed": true
+      },
+      {
+        "name": "settlement 2025-01-15",
+        "passed": true
+      },
+      {
+        "name": "settlement 2025-07-15",
+        "passed": true
+      },
+      {
+        "name": "settlement 2028-01-15",
+        "passed": true
+      },
+      {
+        "name": "settlement 2028-01-16",
+        "passed": true
+      },
+      {
+        "name": "yield domain -1.98",
+        "passed": true
+      },
+      {
+        "name": "yield domain -1.980001",
+        "passed": true
+      },
+      {
+        "name": "yield domain 10",
+        "passed": true
+      },
+      {
+        "name": "yield domain 10.00001",
+        "passed": true
+      },
+      {
+        "name": "yield domain 0",
+        "passed": true
+      },
+      {
+        "name": "CLI malformed raw UTF-8",
+        "passed": true
+      },
+      {
+        "name": "empty book",
+        "passed": true
+      },
+      {
+        "name": "all-zero bids",
+        "passed": true
+      },
+      {
+        "name": "fractional tied cutoff",
+        "passed": true
+      },
+      {
+        "name": "huge finite price and quantity",
+        "passed": true
+      },
+      {
+        "name": "tiny finite price and quantity",
+        "passed": true
+      },
+      {
+        "name": "HTTP huge integer",
+        "passed": true
+      },
+      {
+        "name": "HTTP huge integer recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP list market filename",
+        "passed": true
+      },
+      {
+        "name": "HTTP list market filename recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP object portfolio filename",
+        "passed": true
+      },
+      {
+        "name": "HTTP object portfolio filename recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP list book filename",
+        "passed": true
+      },
+      {
+        "name": "HTTP list book filename recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP invalid UTF-8",
+        "passed": true
+      },
+      {
+        "name": "HTTP invalid UTF-8 recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP deeply nested JSON",
+        "passed": true
+      },
+      {
+        "name": "HTTP deeply nested JSON recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP overlong integer token",
+        "passed": true
+      },
+      {
+        "name": "HTTP overlong integer token recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP duplicate request key",
+        "passed": true
+      },
+      {
+        "name": "HTTP duplicate request key recovery",
+        "passed": true
+      },
+      {
+        "name": "HTTP nonfinite number",
+        "passed": true
+      },
+      {
+        "name": "HTTP nonfinite number recovery",
+        "passed": true
+      }
+    ]
+  },
+  "linux_test_functions": {
+    "unit": 50,
+    "cli": 17,
+    "oracle": 12,
+    "dashboard_adapter": 12,
+    "total": 91,
+    "failed": 0
+  },
+  "sanitizers": {
+    "address": true,
+    "undefined_behavior": true,
+    "unit_tests": 50,
+    "cli_tests": 17,
+    "fuzz_iterations": 2000,
+    "fuzz_seed": 20261213,
+    "errors_reported": 0
+  },
+  "browser": {
+    "passed": true,
+    "version": "Chrome 158.0.8127.108",
+    "widths_px": [
+      1440,
+      390
+    ],
+    "runtime": "fixed engine and adapter with pinned Python runtime",
+    "console_errors": 0
+  },
+  "standalone_dashboard_image": "bondengine-edge:dashboard",
+  "source_sha256_utf8_lf": {
+    "CMakeLists.txt": "91a5f21c3c246778af8679f3a6a009e936479076496b91a419d89ea6f237d3b4",
+    "src/core/schedule.cpp": "71feccf25a3f2e15a622037d49e36ac4602e7f4b881026489dbd01b7cc0a0819",
+    "src/util/json.cpp": "20714381db05ac6f2a92e792ff9589c4422cafb01e48cb31e48b5eae1f316e1b",
+    "dashboard/server.py": "f462725e06123273668c7eea4193bf3c3585b94996285f3072cc30e21a9a2ea5",
+    "tests/unit/test_boundaries.cpp": "a27e637851f81dea3f6b7d1c1650e4de1ad23d46228939975a3ee841bf1c54a7",
+    "tests/unit/test_demand_portfolio.cpp": "0087fd7c79e42de7e67f81270859d402d986c05eb7fe11356265c8b1dba82299",
+    "tests/cli/test_cli.py": "28625b4e2b3113b19110baba9a5f5e0dc22d18fcd80ea76454bc7c65c732a997",
+    "tests/dashboard/test_server.py": "6603e413318c972cdbe48fc14de0f1953a4eff6a0f1b8a07224f151e3cc1c9ea"
+  },
+  "limitations": [
+    "Prepared tag/main/handoff are unchanged; fixes are on a separate branch.",
+    "No new native Windows recompilation or financial stress benchmark.",
+    "Cold-start duration depends on external package/archive latency."
+  ]
+}

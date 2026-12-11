@@ -4,6 +4,7 @@ Standard library only:
     BONDENGINE=build/bondengine python3 -m unittest discover -s tests/dashboard -p "test_*.py"
 """
 import http.client
+import importlib.util
 import json
 import os
 import pathlib
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENGINE = os.environ.get("BONDENGINE", str(ROOT / "build" / "bondengine"))
@@ -153,6 +155,65 @@ class Adapter(unittest.TestCase):
         status, page = self.get("/")
         self.assertEqual(status, 200)
         self.assertIn(b"Bond Pricing", page)
+
+    def test_malformed_json_requests_are_rejected_and_server_recovers(self):
+        bodies = [b'\xff', b'{"size":-5,"size":150}',
+                  b'{"x":{"same":1,"same":2}}',
+                  b'{"size":' + b'9' * 5000 + b'}',
+                  b'{"x":' + b'[' * 6000 + b'0' + b']' * 6000 + b'}']
+        for body in bodies:
+            with self.subTest(body_prefix=body[:60]):
+                status, result = self.request("POST", "/api/demand", body)
+                self.assertEqual(status, 400)
+                self.assertIn("error", result)
+                self.assertEqual(self.get("/api/health")[0], 200)
+        status, result = self.post("/api/demand", {"book": "book.json", "size": 150})
+        self.assertEqual((status, result["exit_code"]), (200, 0))
+
+    def test_filename_types_are_checked_before_engine_execution(self):
+        _, before = self.get("/api/health")
+        for value in ([], {}, None, 123, True):
+            for route, body in [
+                ("/api/analyze", {"bond_id": "FIX-2031", "settlement": "2026-12-14", "market": value}),
+                ("/api/portfolio", {"portfolio": value}),
+                ("/api/demand", {"book": value}),
+            ]:
+                with self.subTest(route=route, value=value):
+                    status, result = self.post(route, body)
+                    self.assertEqual(status, 400)
+                    self.assertEqual(result["error"]["field"], "file")
+        _, after = self.get("/api/health")
+        self.assertEqual(before["engine_runs"], after["engine_runs"])
+
+    def test_unrepresentable_integers_and_nonfinite_numbers_are_rejected(self):
+        for value in (10 ** 400, -(10 ** 400), float("nan"), float("inf"), -float("inf")):
+            for route, body in [
+                ("/api/analyze", {"bond_id": "FIX-2031", "settlement": "2026-12-14",
+                                  "quote_type": "clean", "quote_value": value}),
+                ("/api/demand", {"size": value}),
+            ]:
+                with self.subTest(route=route, value_type=type(value).__name__):
+                    status, result = self.post(route, body)
+                    self.assertEqual(status, 400)
+                    self.assertIn("error", result)
+                    self.assertEqual(self.get("/api/health")[0], 200)
+
+
+class EngineFailures(unittest.TestCase):
+    def test_unavailable_or_timed_out_engine_returns_diagnostics(self):
+        spec = importlib.util.spec_from_file_location("bondengine_adapter", ROOT / "dashboard" / "server.py")
+        adapter = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(adapter)
+        engine = adapter.Engine(ENGINE, ROOT / "examples")
+        for error, expected in [(OSError("executable unavailable"), "cannot run engine"),
+                                (subprocess.TimeoutExpired([ENGINE], 1), "timed out")]:
+            with self.subTest(error=type(error).__name__):
+                with mock.patch.object(adapter.subprocess, "run", side_effect=error):
+                    result = engine.run(["version"])
+                self.assertIsNone(result["exit_code"])
+                self.assertIsNone(result["result"])
+                self.assertTrue(any(expected in d for d in result["diagnostics"]))
+                self.assertGreaterEqual(result["elapsed_ms"], 0)
 
 
 if __name__ == "__main__":

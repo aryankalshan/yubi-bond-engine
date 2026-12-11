@@ -5,6 +5,11 @@ It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
+Additional boundary probes and regression fixes are documented in
+[docs/EDGE_CASE_REVIEW.md](docs/EDGE_CASE_REVIEW.md) on `edge-case-hardening`.
+The prepared submission tag remains unchanged; this branch's fixes require review
+before selecting a replacement submission revision.
+
 ## Run it
 
 ### Assignment evaluation: one command

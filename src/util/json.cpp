@@ -220,6 +220,31 @@ class Parser {
       if (c == '"') return out;
       if (static_cast<unsigned char>(c) < 0x20) fail("control character in string");
       if (c != '\\') {
+        const unsigned lead = static_cast<unsigned char>(c);
+        if (lead >= 0x80) {
+          const size_t start = pos_ - 1;
+          unsigned cp = 0, minimum = 0;
+          int remaining = 0;
+          if (lead >= 0xC2 && lead <= 0xDF) {
+            cp = lead & 0x1F; minimum = 0x80; remaining = 1;
+          } else if (lead >= 0xE0 && lead <= 0xEF) {
+            cp = lead & 0x0F; minimum = 0x800; remaining = 2;
+          } else if (lead >= 0xF0 && lead <= 0xF4) {
+            cp = lead & 0x07; minimum = 0x10000; remaining = 3;
+          } else {
+            fail("invalid UTF-8 in string");
+          }
+          for (int i = 0; i < remaining; ++i) {
+            if (pos_ >= s_.size()) fail("incomplete UTF-8 in string");
+            const unsigned next = static_cast<unsigned char>(s_[pos_++]);
+            if ((next & 0xC0) != 0x80) fail("invalid UTF-8 continuation");
+            cp = (cp << 6) | (next & 0x3F);
+          }
+          if (cp < minimum || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF))
+            fail("invalid UTF-8 code point");
+          out.append(s_.substr(start, pos_ - start));
+          continue;
+        }
         out += c;
         continue;
       }

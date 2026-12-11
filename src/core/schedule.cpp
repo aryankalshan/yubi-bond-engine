@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 
 #include "core/bond.hpp"
 #include "util/error.hpp"
@@ -22,7 +23,19 @@ namespace {
 // to the first one >= maturity (plus a spare period for rolled payment dates).
 std::vector<Date> build_grid(Date anchor, int months, bool eom, Date issue, Date maturity) {
   const bool force_eom = eom && anchor.is_end_of_month();
-  auto at = [&](int k) { return anchor.add_months(k * months, force_eom); };
+  auto at = [&](int k) {
+    // Quasi-coupon reference periods need padding beyond the first/last supported
+    // input year. These internal dates are not contractual or payment dates.
+    const Ymd a = anchor.ymd();
+    const int total = a.year * 12 + a.month - 1 + k * months;
+    const int year = total / 12, month = total % 12 + 1;
+    const int last = Date::days_in_month(year, month);
+    const int day = force_eom ? last : std::min(a.day, last);
+    const std::chrono::year_month_day d{std::chrono::year{year},
+        std::chrono::month{static_cast<unsigned>(month)},
+        std::chrono::day{static_cast<unsigned>(day)}};
+    return Date{static_cast<int32_t>(std::chrono::sys_days{d}.time_since_epoch().count())};
+  };
   int lo = 0;
   while (at(lo) > issue) --lo;
   while (at(lo) <= issue && at(lo + 1) <= issue) ++lo;
@@ -140,7 +153,6 @@ Schedule build_schedule(const BondTerms& t, const Calendar& cal) {
     if (boundaries.back() < t.maturity) boundaries.push_back(t.maturity);
   }
 
-  const double scale = 100.0 / t.face;
   std::vector<Date> coupon_ends(boundaries.begin() + 1, boundaries.end());
 
   // Principal schedule.
@@ -161,7 +173,10 @@ Schedule build_schedule(const BondTerms& t, const Calendar& cal) {
       total += p.amount;
       if (total > t.face * (1 + 1e-12))
         throw bad("OVER_REDEMPTION", "scheduled principal exceeds face", field);
-      s.principal.push_back({p.date, cal.adjust(p.date, t.redemption_roll), p.amount * scale});
+      // Divide first: 100/face can overflow for a positive subnormal face even
+      // though the normalized principal fraction is finite and at most one.
+      s.principal.push_back({p.date, cal.adjust(p.date, t.redemption_roll),
+                             (p.amount / t.face) * 100.0});
     }
     if (std::fabs(total - t.face) > t.face * 1e-10)
       throw bad("INVALID_TERMS", "scheduled principal must sum to face", "amortization");

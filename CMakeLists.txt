@@ -50,6 +50,7 @@ if(BUILD_TESTING)
   add_executable(unit_tests
     tests/unit/main.cpp
     tests/unit/test_schedule.cpp
+    tests/unit/test_boundaries.cpp
     tests/unit/test_valuation.cpp
     tests/unit/test_demand_portfolio.cpp)
   target_include_directories(unit_tests PRIVATE tests/unit)

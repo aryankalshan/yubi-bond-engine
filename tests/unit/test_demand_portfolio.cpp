@@ -237,3 +237,41 @@ TEST(overflowing_shock_is_flagged_not_serialised) {
     CHECK(!v.ok && v.value == 0.0);
   }
 }
+
+TEST(currency_filtered_shock_preserves_other_currencies) {
+  World w = make_world(6);
+  Scenario usd;
+  usd.id = "usd-only";
+  usd.currency = "USD";
+  usd.parallel_bp = 100;
+  usd.spread_bp = 50;
+  const PortfolioResult r = run_portfolio(w.positions, {usd}, w.market, 3);
+  CHECK(r.complete);
+  for (size_t i = 0; i < w.positions.size(); ++i) {
+    if (r.positions[i].currency == "INR") {
+      CHECK(r.values[i].dirty == r.positions[i].base.dirty);
+      CHECK(r.values[i].change == 0);
+    } else {
+      CHECK(r.values[i].dirty < r.positions[i].base.dirty);
+    }
+  }
+}
+
+TEST(exactly_offsetting_positions_have_zero_currency_totals) {
+  World w = make_world(1);
+  w.positions[0].quantity_face = 123456;
+  Position short_position = w.positions[0];
+  short_position.position_id = "offset";
+  short_position.quantity_face = -123456;
+  w.positions.push_back(short_position);
+  const PortfolioResult r = run_portfolio(w.positions, w.scenarios, w.market, 64);
+  CHECK(r.complete);
+  CHECK(r.base_totals.size() == 1);
+  CHECK_NEAR(r.base_totals[0].value, 0, 0);
+  CHECK_NEAR(r.base_totals[0].dv01, 0, 0);
+  for (const auto& totals : r.scenario_totals) {
+    CHECK(totals.size() == 1);
+    CHECK_NEAR(totals[0].value, 0, 0);
+    CHECK_NEAR(totals[0].change, 0, 0);
+  }
+}
