@@ -1,10 +1,41 @@
 # bondengine — Yubi Problem 1, High-Precision Bond Pricing Engine
 
-A headless, deterministic C++20 command-line pricer. It shows where a price comes from
+A deterministic C++20 command-line pricer with an optional browser dashboard.
+It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
 ## Run it
+
+### Full application: one command
+
+Install Docker Desktop with Linux containers (or Docker Engine with the Compose plugin),
+start Docker, and run this from the repository folder containing `compose.yaml`:
+
+```sh
+docker compose up --build
+```
+
+Open **http://localhost:8050/** for Bond Pricing, Portfolio Scenarios, and Auction Demand.
+This command builds the `bondengine-dashboard:local` image, compiles the C++ engine,
+packages the Python server and all browser assets, and starts the application. You do
+not need to install C++, CMake, Python, or npm on the host. The first build needs network
+access for Ubuntu and its packages; the application uses the bundled sample data and
+does not need external services at runtime.
+
+Press **Ctrl+C** to stop the foreground application. Use `docker compose up --build -d`
+to run it in the background, `docker compose logs -f` to view logs, and
+`docker compose down` to stop and remove its container and network.
+
+If port 8050 is occupied, set `BONDENGINE_PORT` before running Compose. For example in
+PowerShell: `$env:BONDENGINE_PORT = "8051"`, then run the same command and open
+http://localhost:8051/. The published port binds only to the host's loopback interface.
+
+**Image availability:** this GitHub repository contains the Dockerfile and Compose
+configuration. The commands build images locally; a prebuilt image has not been
+published to Docker Hub or GitHub Container Registry.
+
+### CLI evaluation: build and run
 
 **One evaluation command** (Docker with BuildKit; the build needs network access to pull
 the base image and Ubuntu packages, the run needs none):
@@ -12,6 +43,11 @@ the base image and Ubuntu packages, the run needs none):
 ```sh
 docker build -t bondengine . && docker run --rm bondengine
 ```
+
+This runs every sample workflow and then exits. After the first build, the single
+command `docker run --rm bondengine` reruns the evaluation using the local image.
+The `&&` form works in Bash and PowerShell 7; in Windows PowerShell 5.1, run the build
+and run commands on separate lines, running the second only if the build succeeds.
 
 Without Docker (CMake ≥ 3.22 and a C++20 compiler, verified with GCC 13.3):
 
@@ -26,6 +62,9 @@ To keep the result files from the container: `docker run --rm -v "$PWD/out:/tmp/
 A browser workspace over the same engine: Bond Pricing, Portfolio Scenarios and Auction
 Demand. It is not needed for the evaluation command above.
 
+The container option is `docker compose up --build` as described above. To run directly
+on the host instead:
+
 ```sh
 ./scripts/dashboard.sh          # builds the engine if needed, then serves the dashboard
 ```
@@ -37,7 +76,7 @@ Other ways to start it:
 
 ```sh
 python3 dashboard/server.py --engine build/bondengine --port 8050 [--data examples]
-py dashboard\server.py --engine build\Release\bondengine.exe        # Windows (MSVC build)
+py dashboard\server.py --engine build\bondengine.exe                # Windows executable
 BONDENGINE=/path/to/bondengine python3 dashboard/server.py
 ```
 
@@ -49,6 +88,8 @@ exit code and stderr come back unchanged. The browser only formats numbers. Exit
 results are shown with their diagnostics; exit code 1 shows the diagnostics and keeps the
 last result dimmed; your inputs are never reset. Every view has **Download JSON** for the
 raw engine result. The server binds to `127.0.0.1` and rejects other `Host` headers.
+Inside the dashboard container it listens on `0.0.0.0`; Compose publishes it only on
+`127.0.0.1` on the host. Localhost Host validation remains enabled.
 
 Display units: prices and accrued interest per 100 original face (4 dp), yields in percent,
 spreads in basis points, portfolio values in each position's currency. Yields are typed as
@@ -57,7 +98,8 @@ percent and sent to the engine as decimals.
 Checks: `python3 -m unittest discover -s tests/dashboard -p "test_*.py"` (adapter, stdlib
 only, part of `scripts/verify.sh`) and `python3 tests/dashboard/browser_check.py --chrome
 /path/to/chrome` (Playwright: every view at 1440 px and 390 px, keyboard paths, partial and
-invalid inputs, downloads).
+invalid inputs, downloads). Add `--base-url http://localhost:8050` to the browser check
+to test an already running dashboard container instead of starting a native server.
 
 ## Use your own data
 
@@ -134,6 +176,9 @@ Reasoning behind each choice is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
 ## Architecture
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the component diagram, request flow,
+container targets, numerical pipeline, and test boundaries.
+
 ```
 src/util   strict JSON reader, streaming writer, diagnostics
 src/core   dates, calendars, day counts, schedule → entitlement → valuation/solvers/risk,
@@ -168,10 +213,29 @@ python3 scripts/benchmark.py                                  # demo, standard a
 Results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Feature-by-feature evidence is
 in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
+### Container verification
+
+Verified on 11 December 2026 using Docker Desktop with Linux/amd64 containers:
+
+- The default CLI image built from the official Ubuntu 24.04 base. The full sample
+  demo passed with container networking disabled (`docker run --rm --network none bondengine`).
+- The Compose dashboard image built, started, and passed its HTTP health check.
+- All **79 tests** passed inside the `verify` build target: 43 C++ unit, 16 CLI,
+  12 QuantLib comparison, and 8 dashboard API tests.
+- The full Chrome browser walkthrough passed against the running dashboard container,
+  including all three views, keyboard navigation, JSON downloads, error states, and
+  layouts at 1440 px and 390 px. The native-server browser test also passed.
+
+To reproduce the container test suite:
+
+```sh
+docker build --target verify -t bondengine-verify .
+```
+
 ## Limits
 
 - No floating-rate, callable/putable, inflation-linked or defaultable instruments; no curve
-  bootstrapping, key-rate risk, continuous demand model, dashboard or CSV.
+  bootstrapping, key-rate risk, continuous demand model or CSV.
 - Bundled calendars and market levels are **illustrative**, not official or live data.
 - QuantLib is not an oracle for adjusted-date yields, pending-payment accrued interest or
   30/360 February month-end yields, where conventions differ; those rest on hand fixtures

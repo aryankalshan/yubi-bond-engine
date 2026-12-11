@@ -1,0 +1,8 @@
+services:
+  dashboard:
+    image: bondengine-dashboard:local
+    build:
+      context: .
+      target: dashboard
+    ports:
+      - "127.0.0.1:${BONDENGINE_PORT:-8050}:8050"

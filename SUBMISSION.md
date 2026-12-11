@@ -3,8 +3,8 @@
 - **Candidate:** `<FULL NAME>`
 - **College roll number:** `<ROLL NUMBER>`
 - **Problem:** Problem 1 – High-Precision Bond Pricing Engine
-- **Repository:** `<GITHUB URL WITH REVIEWER ACCESS>`
-- **Verified implementation revision:** `521699ac960b49a4caeade35473d7758525964ba` (the final checkout SHA is sent to the coordinator)
+- **Repository:** https://github.com/aryankalshan/yubi-bond-engine (private; reviewer access must be granted separately)
+- **Verified engine revision:** `57aaf52878c42ab084c2c0383425167092a7849a` (the final checkout SHA is sent to the coordinator)
 
 ## Problem Definition
 
@@ -27,13 +27,21 @@ Not supported: floating, callable, inflation-linked or defaultable bonds, bootst
 
 ## System Architecture & Technical Approach
 
+Component diagrams, request flow, and container packaging are documented in
+[ARCHITECTURE.md](ARCHITECTURE.md). The full browser application builds and starts with
+`docker compose up --build`; open http://localhost:8050/. The CLI evaluation command
+and image build details are in [README.md](README.md).
+
 `core` (no I/O) holds dates, schedules, curves, valuation, demand and portfolio; `io` validates JSON; `cli` composes them. Curves interpolate discount factors log-linearly. Inversion uses bracketed Newton on log-price, which avoids overflow on long bonds. The portfolio engine precomputes each cash flow's pillar index and weight once; a scenario only shifts curve nodes.
 
 ## Invariants, Concurrency & Edge Conditions
 
 Dirty = clean + accrued; price = par when yield = coupon on a coupon date (30/360, ICMA); price falls and is convex in yield; zero shock equals base exactly; fills never exceed demand or request. Workers write only their own slots and totals are summed serially, so output is byte-identical across worker counts. Handled: stubs, leap February, opposite coupon/redemption rolls, pending payments, ex-coupon negative accrual, negative rates, closed bonds, tied cutoffs, undersubscription, partial books, failed positions.
 
-Checks: 43 C++ tests, 16 CLI tests (including input fuzzing, also run under sanitizers) and 12 QuantLib comparison tests; curve and yield prices agree within 1e-11 per 100.
+Checks: 43 C++ tests, 16 CLI tests (including input fuzzing), 12 QuantLib comparison tests,
+and 8 dashboard API tests passed on the native Windows build and inside the Linux Docker
+verification target. Desktop/mobile browser checks passed against the dashboard container.
+Curve and yield prices agree within 1e-11 per 100 in the matching QuantLib cases.
 
 ## Empirical Benchmarks & Performance Metrics
 
@@ -47,7 +55,10 @@ Checks: 43 C++ tests, 16 CLI tests (including input fuzzing, also run under sani
 | 10k × 1,000 end to end, 2 workers | 1.39 s, 395 MiB peak |
 | Fresh clone → build + samples | 13–14 s |
 
-The Docker image was tested only on a stand-in Ubuntu 24.04 base, not the published image.
+The CLI and dashboard images were built from the official Ubuntu 24.04 base and tested
+on Docker Desktop Linux/amd64 on 11 December 2026. The CLI demo passed with networking
+disabled. Images build locally using the repository's Dockerfile and Compose configuration;
+no prebuilt image has been published to a container registry.
 
 ## Trade-Off Analysis & Scalability Limits
 

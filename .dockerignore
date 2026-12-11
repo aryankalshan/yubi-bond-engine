@@ -2,5 +2,8 @@ build*/
 dashboard/**/__pycache__
 out/
 .git
+.venv/
+.env
+.env.*
 **/__pycache__
 tests/oracle/failures/

@@ -4,8 +4,9 @@
     pip install playwright        # plus a browser: `playwright install chromium`, or pass --chrome
     python3 tests/dashboard/browser_check.py [--chrome /usr/bin/google-chrome] [--screenshots out/dashboard]
 
-Starts its own adapter on a free port, drives every view at desktop and mobile widths, and
-prints one PASS line per behaviour. Exits non-zero on the first failure.
+Starts its own adapter on a free port (or uses --base-url for a running dashboard),
+drives every view at desktop and mobile widths, and prints one PASS line per behaviour.
+Exits non-zero on the first failure.
 """
 import argparse
 import json
@@ -49,15 +50,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chrome", help="browser executable (default: Playwright's Chromium)")
     ap.add_argument("--screenshots", help="directory for desktop and mobile screenshots")
+    ap.add_argument("--base-url", help="test an already running dashboard, such as a Compose container")
     args = ap.parse_args()
     shots = pathlib.Path(args.screenshots) if args.screenshots else None
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
 
-    port = free_port()
-    server = subprocess.Popen([sys.executable, str(ROOT / "dashboard" / "server.py"), "--engine", ENGINE,
-                               "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    base = f"http://127.0.0.1:{port}/"
+    server = None
+    if args.base_url:
+        base = args.base_url.rstrip("/") + "/"
+    else:
+        port = free_port()
+        server = subprocess.Popen([sys.executable, str(ROOT / "dashboard" / "server.py"), "--engine", ENGINE,
+                                   "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        base = f"http://127.0.0.1:{port}/"
     runs = lambda: json.load(urllib.request.urlopen(base + "api/health"))["engine_runs"]
     for _ in range(100):
         try:
@@ -292,8 +298,9 @@ def main():
             ok("no console errors")
             browser.close()
     finally:
-        server.terminate()
-        server.wait(timeout=5)
+        if server is not None:
+            server.terminate()
+            server.wait(timeout=5)
 
 
 if __name__ == "__main__":

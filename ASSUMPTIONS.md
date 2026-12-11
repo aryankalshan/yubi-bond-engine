@@ -9,9 +9,9 @@ could not be checked. Each one is reversible; the "Where" column says what to ch
 |---|---|---|---|
 | P1 | The official assignment brief was not available. The project plan and implementation prompt are treated as the full requirement. | The linked brief sits behind a private account; a Drive search for "Yubi" returned nothing. **Check the real brief before submitting.** | all |
 | P2 | `SUBMISSION.md` header fields follow section 7 of the plan (name, roll number, problem title, repository URL, commit SHA). | Same reason. | `SUBMISSION.md` |
-| P3 | Candidate name, roll number and repository URL are placeholders. | Unknown. | `SUBMISSION.md` |
-| P4 | Local git commits use the placeholder author `Candidate <candidate@example.invalid>`. | Identity unknown. Rewrite the author before pushing. | git history |
-| P5 | Nothing is pushed, published or submitted. | The prompt leaves that to the candidate. | – |
+| P3 | Candidate full name and roll number remain placeholders. The repository URL is known. | Personal submission details were not supplied. | `SUBMISSION.md` |
+| P4 | Published commits use the GitHub identity `aryankalshan`, with no AI co-author trailers. | Requested publication identity. Original local history is preserved separately. | git history |
+| P5 | Source is published privately at `aryankalshan/yubi-bond-engine`. No container registry image or assignment submission has been published. | GitHub source publication was authorized; images are built locally using the documented commands. | `README.md` |
 
 ## Stack and build
 
@@ -20,8 +20,8 @@ could not be checked. Each one is reversible; the "Where" column says what to ch
 | S1 | The C++ engine has no third-party libraries: JSON parsing/writing and the test harness are in-tree. | Nothing to download or pin for the evaluator build; strict parsing (duplicate and unknown keys rejected) is needed anyway. | `src/util/json.*` |
 | S2 | Toolchain target is Ubuntu 24.04 with GCC 13 and CMake 3.28. | Matches the machine used for verification. | `Dockerfile` |
 | S3 | QuantLib 1.44 (Python wheel) is the oracle and is only needed for verification, never for the evaluation run. | Keeps the sample run offline and small. | `tests/requirements.txt` |
-| S4 | The base image is referenced by tag, not by digest. | Docker Hub is not reachable from the build environment, so a digest could not be verified. | `Dockerfile` (`BASE_IMAGE`) |
-| S5 | The Dockerfile was exercised only against a stand-in base assembled from the build machine's Ubuntu 24.04 packages. **Run `docker build` on a machine with Docker Hub access before submitting.** | Same reason. | `Dockerfile` |
+| S4 | The base image is referenced by tag, not by digest. | Builds resolve the current official Ubuntu 24.04 image; use `BASE_IMAGE=ubuntu@sha256:...` when a fixed base is required. | `Dockerfile` (`BASE_IMAGE`) |
+| S5 | CLI, dashboard, and verification targets were built from the official Ubuntu 24.04 image on 11 December 2026 using Docker Desktop Linux/amd64. The CLI demo, all 79 tests, and dashboard browser checks passed. | Container execution was verified separately from the native Windows build. | `README.md`, `Dockerfile`, `compose.yaml` |
 | S6 | Compiler and build tools are pinned to upstream versions (`13.3.0-*`, `3.28.3-*`, `1.11.1-*`), not exact distro revisions. | Exact revisions disappear from the Ubuntu archive when superseded. | `Dockerfile` |
 
 ## Input contracts
