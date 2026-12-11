@@ -11,6 +11,9 @@ or declare the branch frozen.
 - Roll number: **2023MT10693**.
 - Problem: **1 - High-Precision Bond Pricing Engine**.
 - Repository: https://github.com/aryankalshan/yubi-bond-engine.
+- Prepared, tested implementation: `5a939e6c9e528480485cb09d3b210ea8c508b9ed`.
+- This revision has not been submitted or formally frozen. A documentation-only
+  follow-up records its SHA; it does not change the tested code or build inputs.
 - `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, and `tests/` are present.
 - `SUBMISSION.md` includes all eight specified sections and is below 800 words.
 - The mandatory AI audit names the known tools and explains generated bugs and fixes.
@@ -36,10 +39,10 @@ docker compose up --build
    **Sunday, 5:00 PM IST**, but does not provide a calendar date.
 2. Obtain the designated GitHub reviewer usernames and grant them repository access,
    or deliberately choose a public repository. The current repository is private.
-3. After accepting the final tested code, record the exact target SHA using
-   `git rev-parse HEAD`. The report's target identifies the tested code revision;
-   its later report-only commit changes the recorded SHA, not the implementation.
-   Ensure the exact checkout you send is the one you intend reviewers to evaluate.
+3. Review the prepared implementation SHA above. The report records that exact code
+   revision in a documentation-only follow-up because a commit cannot contain its
+   own hash. If you change implementation/build inputs again, retest and select a
+   new target. Ensure the exact SHA you send is the intended evaluation checkout.
 4. Send the coordinator the candidate name, roll number, problem identifier/title,
    accessible repository URL, and exact frozen SHA before the cutoff.
 5. Do not push further commits to the submitted branch after the cutoff. No formal

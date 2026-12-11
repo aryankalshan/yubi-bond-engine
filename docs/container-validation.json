@@ -77,5 +77,6 @@
     "One run per build scenario; no statistical timing claim.",
     "Fresh builder excludes Docker and BuildKit installation/startup.",
     "Original financial benchmark measurements were not rerun."
-  ]
+  ],
+  "tested_implementation_commit": "5a939e6c9e528480485cb09d3b210ea8c508b9ed"
 }
