@@ -1,7 +1,7 @@
 # Yubi Campus Challenge — Submission
 
-- **Candidate:** `<FULL NAME>`
-- **College roll number:** `<ROLL NUMBER>`
+- **Candidate:** `ARYAN`
+- **College roll number:** `2023MT10693`
 - **Problem:** Problem 1 – High-Precision Bond Pricing Engine
 - **Repository:** https://github.com/aryankalshan/yubi-bond-engine (private; reviewer access must be granted separately)
 - **Verified engine revision:** `57aaf52878c42ab084c2c0383425167092a7849a` (the final checkout SHA is sent to the coordinator)
