@@ -1,0 +1,103 @@
+{
+  "bonds": [
+    {
+      "id": "FIX-2031",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2024-06-15",
+      "maturity_date": "2031-06-15",
+      "coupon_rate": 0.0725,
+      "day_count": "ACT/ACT ICMA",
+      "coupon_roll": "ModifiedFollowing",
+      "redemption_roll": "Following"
+    },
+    {
+      "id": "ZERO-2029",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "zero",
+      "issue_date": "2024-03-20",
+      "maturity_date": "2029-03-20",
+      "day_count": "ACT/365F",
+      "redemption_roll": "Following"
+    },
+    {
+      "id": "STEP-2032",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "step",
+      "issue_date": "2025-09-01",
+      "maturity_date": "2032-09-01",
+      "coupon_rate": 0.065,
+      "day_count": "30E/360",
+      "coupon_roll": "Following",
+      "step_schedule": [
+        {
+          "from": "2028-09-01",
+          "rate": 0.0725
+        },
+        {
+          "from": "2030-09-01",
+          "rate": 0.08
+        }
+      ]
+    },
+    {
+      "id": "AMORT-2030",
+      "currency": "INR",
+      "face": 1000,
+      "frequency": 4,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "amortizing",
+      "issue_date": "2025-12-15",
+      "maturity_date": "2030-12-15",
+      "coupon_rate": 0.084,
+      "day_count": "ACT/365F",
+      "coupon_roll": "ModifiedFollowing",
+      "amortization": [
+        {
+          "date": "2027-12-15",
+          "amount": 250
+        },
+        {
+          "date": "2028-12-15",
+          "amount": 250
+        },
+        {
+          "date": "2029-12-15",
+          "amount": 250
+        },
+        {
+          "date": "2030-12-15",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "id": "USD-2030",
+      "currency": "USD",
+      "face": 100,
+      "frequency": 1,
+      "calendar": "WEEKENDS",
+      "end_of_month": true,
+      "type": "fixed",
+      "issue_date": "2025-02-28",
+      "maturity_date": "2030-02-28",
+      "coupon_rate": 0.045,
+      "day_count": "30U/360",
+      "day_count_eom": true,
+      "coupon_roll": "Following"
+    }
+  ]
+}

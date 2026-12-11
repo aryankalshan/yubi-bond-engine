@@ -1,0 +1,117 @@
+{
+  "snapshot_id": "SAMPLE-2026-12-11",
+  "as_of": "2026-12-11",
+  "description": "Illustrative levels, not market data.",
+  "curves": [
+    {
+      "id": "INR-SAMPLE",
+      "currency": "INR",
+      "default": true,
+      "time_basis": "ACT/365F",
+      "type": "spot",
+      "compounding": "semiannual",
+      "rate_unit": "percent",
+      "pillars": [
+        {
+          "date": "2027-03-11",
+          "rate": 6.2
+        },
+        {
+          "date": "2027-06-11",
+          "rate": 6.32
+        },
+        {
+          "date": "2027-12-11",
+          "rate": 6.45
+        },
+        {
+          "date": "2028-12-11",
+          "rate": 6.58
+        },
+        {
+          "date": "2029-12-11",
+          "rate": 6.68
+        },
+        {
+          "date": "2031-12-11",
+          "rate": 6.82
+        },
+        {
+          "date": "2033-12-11",
+          "rate": 6.93
+        },
+        {
+          "date": "2036-12-11",
+          "rate": 7.02
+        },
+        {
+          "date": "2041-12-11",
+          "rate": 7.11
+        },
+        {
+          "date": "2046-12-11",
+          "rate": 7.16
+        },
+        {
+          "date": "2056-12-11",
+          "rate": 7.2
+        }
+      ]
+    },
+    {
+      "id": "USD-SAMPLE",
+      "currency": "USD",
+      "default": true,
+      "time_basis": "ACT/365F",
+      "type": "spot",
+      "compounding": "semiannual",
+      "rate_unit": "percent",
+      "pillars": [
+        {
+          "date": "2027-03-11",
+          "rate": 4.1
+        },
+        {
+          "date": "2027-06-11",
+          "rate": 4.05
+        },
+        {
+          "date": "2027-12-11",
+          "rate": 3.95
+        },
+        {
+          "date": "2028-12-11",
+          "rate": 3.8
+        },
+        {
+          "date": "2029-12-11",
+          "rate": 3.78
+        },
+        {
+          "date": "2031-12-11",
+          "rate": 3.85
+        },
+        {
+          "date": "2033-12-11",
+          "rate": 4.0
+        },
+        {
+          "date": "2036-12-11",
+          "rate": 4.15
+        },
+        {
+          "date": "2041-12-11",
+          "rate": 4.4
+        },
+        {
+          "date": "2046-12-11",
+          "rate": 4.55
+        },
+        {
+          "date": "2056-12-11",
+          "rate": 4.5
+        }
+      ]
+    }
+  ]
+}

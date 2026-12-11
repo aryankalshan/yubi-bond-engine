@@ -1,0 +1,50 @@
+{
+  "scenarios": [
+    {
+      "id": "zero-shock"
+    },
+    {
+      "id": "parallel+100",
+      "parallel_bp": 100
+    },
+    {
+      "id": "parallel-100",
+      "parallel_bp": -100
+    },
+    {
+      "id": "steepener",
+      "tenor_shifts_bp": [
+        {
+          "years": 2,
+          "bp": -25
+        },
+        {
+          "years": 10,
+          "bp": 50
+        }
+      ]
+    },
+    {
+      "id": "flattener",
+      "tenor_shifts_bp": [
+        {
+          "years": 2,
+          "bp": 50
+        },
+        {
+          "years": 10,
+          "bp": -25
+        }
+      ]
+    },
+    {
+      "id": "spread+75",
+      "spread_bp": 75
+    },
+    {
+      "id": "parallel+200-and-spread+100",
+      "parallel_bp": 200,
+      "spread_bp": 100
+    }
+  ]
+}

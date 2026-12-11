@@ -1,0 +1,37 @@
+{
+  "portfolio_id": "SAMPLE-MIXED",
+  "settlement": "2026-12-14",
+  "positions": [
+    {
+      "position_id": "P1",
+      "bond_id": "FIX-2031",
+      "quantity_face": 50000000,
+      "quote": {
+        "type": "clean",
+        "value": 101.25
+      }
+    },
+    {
+      "position_id": "P-UNKNOWN",
+      "bond_id": "NOPE",
+      "quantity_face": 1000000
+    },
+    {
+      "position_id": "P1",
+      "bond_id": "ZERO-2029",
+      "quantity_face": 1000000
+    },
+    {
+      "position_id": "P-EARLY",
+      "bond_id": "STEP-2032",
+      "quantity_face": 1000000,
+      "settlement": "2020-01-01"
+    },
+    {
+      "position_id": "P5",
+      "bond_id": "USD-2030",
+      "quantity_face": 5000000,
+      "z_spread": 0.006
+    }
+  ]
+}

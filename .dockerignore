@@ -1,0 +1,6 @@
+build*/
+dashboard/**/__pycache__
+out/
+.git
+**/__pycache__
+tests/oracle/failures/

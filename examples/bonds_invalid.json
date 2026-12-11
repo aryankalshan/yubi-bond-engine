@@ -1,0 +1,127 @@
+{
+  "bonds": [
+    {
+      "id": "GOOD-ONE",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "BAD-DATES",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2025-01-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "BAD-AMBIGUOUS-DAYCOUNT",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30/360",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "BAD-STUB",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-07-01",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "BAD-TYPO",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following",
+      "cupon_rate": 0.07
+    },
+    {
+      "id": "BAD-OVER-REDEEM",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "amortizing",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following",
+      "amortization": [
+        {
+          "date": "2029-06-15",
+          "amount": 60
+        },
+        {
+          "date": "2030-06-15",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "id": "BAD-CALENDAR",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "NOT-SUPPLIED",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "BAD-FACE",
+      "currency": "INR",
+      "face": 0,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following"
+    }
+  ]
+}

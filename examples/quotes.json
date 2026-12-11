@@ -1,0 +1,29 @@
+{
+  "quotes": [
+    {
+      "bond_id": "FIX-2031",
+      "type": "clean",
+      "value": 101.25
+    },
+    {
+      "bond_id": "ZERO-2029",
+      "type": "clean",
+      "value": 86.4
+    },
+    {
+      "bond_id": "STEP-2032",
+      "type": "yield",
+      "value": 0.0715
+    },
+    {
+      "bond_id": "AMORT-2030",
+      "type": "dirty",
+      "value": 101.0
+    },
+    {
+      "bond_id": "USD-2030",
+      "type": "clean",
+      "value": 101.1
+    }
+  ]
+}

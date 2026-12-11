@@ -1,0 +1,62 @@
+{
+  "snapshot_id": "SAMPLE-NEGATIVE",
+  "as_of": "2026-12-11",
+  "description": "Negative short rates: discount factors above one.",
+  "curves": [
+    {
+      "id": "INR-NEG",
+      "currency": "INR",
+      "default": true,
+      "time_basis": "ACT/365F",
+      "type": "spot",
+      "compounding": "semiannual",
+      "rate_unit": "percent",
+      "pillars": [
+        {
+          "date": "2027-03-11",
+          "rate": -0.6
+        },
+        {
+          "date": "2027-06-11",
+          "rate": -0.55
+        },
+        {
+          "date": "2027-12-11",
+          "rate": -0.5
+        },
+        {
+          "date": "2028-12-11",
+          "rate": -0.4
+        },
+        {
+          "date": "2029-12-11",
+          "rate": -0.3
+        },
+        {
+          "date": "2031-12-11",
+          "rate": -0.1
+        },
+        {
+          "date": "2033-12-11",
+          "rate": 0.05
+        },
+        {
+          "date": "2036-12-11",
+          "rate": 0.25
+        },
+        {
+          "date": "2041-12-11",
+          "rate": 0.5
+        },
+        {
+          "date": "2046-12-11",
+          "rate": 0.65
+        },
+        {
+          "date": "2056-12-11",
+          "rate": 0.8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bond Pricing · bondengine</title>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17 L9 11 L13 14 L21 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="6" r="1.8" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-text"><strong>Bond Engine</strong><span>Fixed-income workspace</span></span>
+      </div>
+      <nav class="nav" aria-label="Views">
+        <a href="#/pricing" data-view="pricing">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 15h14M5 12V8m4 4V5m4 7V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Bond Pricing
+        </a>
+        <a href="#/portfolio" data-view="portfolio">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14M5 6h5M10 9h5M6 12h4M10 15h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Portfolio Scenarios
+        </a>
+        <a href="#/auction" data-view="auction">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5h5v4h4v4h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Auction Demand
+        </a>
+      </nav>
+      <div class="sidebar-foot" id="engine-status" aria-live="polite">Connecting to engine…</div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="view-title">Bond Pricing</h1>
+          <p class="context" id="context-line">
+            <span class="chip chip-sample" id="sample-chip">Sample data</span>
+            <span id="snapshot-label">Loading snapshot…</span>
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="download-json" disabled>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v9m-4-4 4 4 4-4M4 15h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download JSON
+        </button>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <!-- ===================== Bond Pricing ===================== -->
+        <section class="view" id="view-pricing" aria-labelledby="view-title">
+          <form class="panel controls" id="pricing-form" novalidate>
+            <div class="field field-bond">
+              <label for="bond-input" id="bond-label">Instrument</label>
+              <div class="combobox">
+                <input id="bond-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                       aria-autocomplete="list" aria-expanded="false" aria-controls="bond-listbox"
+                       aria-describedby="bond-hint">
+                <svg class="combobox-caret" aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <ul id="bond-listbox" role="listbox" aria-labelledby="bond-label" hidden></ul>
+              </div>
+              <span class="hint" id="bond-hint">Type to search by id, type or currency</span>
+            </div>
+            <div class="field">
+              <label for="settlement">Settlement date</label>
+              <input id="settlement" type="date" required min="1900-01-01" max="2299-12-31">
+            </div>
+            <fieldset class="field">
+              <legend>Quote type</legend>
+              <div class="segmented" id="quote-type">
+                <input type="radio" name="quote-type" id="qt-clean" value="clean" checked><label for="qt-clean">Clean</label>
+                <input type="radio" name="quote-type" id="qt-dirty" value="dirty"><label for="qt-dirty">Dirty</label>
+                <input type="radio" name="quote-type" id="qt-yield" value="yield"><label for="qt-yield">Yield</label>
+                <input type="radio" name="quote-type" id="qt-none" value="none"><label for="qt-none">Curve only</label>
+              </div>
+            </fieldset>
+            <div class="field field-quote">
+              <label for="quote-value" id="quote-label">Quote value</label>
+              <div class="input-unit">
+                <input id="quote-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="quote-unit quote-source">
+                <span class="unit" id="quote-unit">per 100</span>
+              </div>
+              <span class="hint" id="quote-source"></span>
+            </div>
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary" id="reprice">Reprice</button>
+            </div>
+            <p class="run-status" id="pricing-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="alerts" id="pricing-alerts"></div>
+
+          <div class="results" id="pricing-results">
+            <div class="instrument-strip panel" id="instrument-strip"></div>
+            <div class="kpis" id="pricing-kpis"></div>
+            <div class="grid-2-1">
+              <section class="panel" aria-labelledby="cf-chart-title">
+                <div class="panel-head">
+                  <div>
+                    <h2 id="cf-chart-title">Cash flows</h2>
+                    <p class="panel-sub">Amount per 100 original face by payment date</p>
+                  </div>
+                  <label class="toggle"><input type="checkbox" id="cf-zoom"> Focus on coupons</label>
+                </div>
+                <div class="chart" id="cf-chart"></div>
+                <ul class="legend" id="cf-legend"></ul>
+              </section>
+              <section class="panel" aria-labelledby="valuation-title">
+                <div class="panel-head">
+                  <div>
+                    <h2 id="valuation-title">Valuation and risk</h2>
+                    <p class="panel-sub">Same entitled cash flows, two discounting bases</p>
+                  </div>
+                </div>
+                <div id="valuation-compare"></div>
+              </section>
+            </div>
+            <section class="panel" aria-labelledby="cf-table-title">
+              <div class="panel-head">
+                <div>
+                  <h2 id="cf-table-title">Cash-flow detail</h2>
+                  <p class="panel-sub" id="cf-table-sub">Select a column heading to sort</p>
+                </div>
+              </div>
+              <div class="table-wrap" role="region" aria-labelledby="cf-table-title" tabindex="0">
+                <table class="data" id="cf-table"></table>
+              </div>
+            </section>
+            <details class="run-details" id="pricing-run"><summary>Engine run details</summary><div></div></details>
+          </div>
+        </section>
+
+        <!-- ===================== Portfolio ===================== -->
+        <section class="view" id="view-portfolio" aria-labelledby="view-title" hidden>
+          <form class="panel controls" id="portfolio-form" novalidate>
+            <div class="field field-wide">
+              <label for="portfolio-file">Portfolio</label>
+              <select id="portfolio-file"></select>
+            </div>
+            <div class="field field-narrow">
+              <label for="workers">Workers</label>
+              <input id="workers" type="number" min="1" max="64" step="1" value="2" inputmode="numeric">
+            </div>
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary" id="run-portfolio">Run scenarios</button>
+            </div>
+            <p class="run-status" id="portfolio-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="alerts" id="portfolio-alerts"></div>
+          <div class="results" id="portfolio-results">
+            <div class="kpis kpis-currency" id="currency-cards"></div>
+            <div class="grid-2-1">
+              <section class="panel" aria-labelledby="scenario-chart-title">
+                <div class="panel-head">
+                  <div>
+                    <h2 id="scenario-chart-title">Change vs base by scenario</h2>
+                    <p class="panel-sub" id="scenario-chart-sub">Portfolio value change</p>
+                  </div>
+                  <div class="segmented segmented-small" id="currency-toggle" role="radiogroup" aria-label="Chart currency"></div>
+                </div>
+                <div class="chart" id="scenario-chart"></div>
+              </section>
+              <section class="panel" aria-labelledby="scenario-list-title">
+                <div class="panel-head"><div><h2 id="scenario-list-title">Scenario</h2>
+                  <p class="panel-sub">Choose one to inspect positions</p></div></div>
+                <fieldset class="scenario-list" id="scenario-list"><legend class="sr-only">Scenario to inspect</legend></fieldset>
+              </section>
+            </div>
+            <section class="panel" aria-labelledby="positions-title">
+              <div class="panel-head">
+                <div>
+                  <h2 id="positions-title">Positions</h2>
+                  <p class="panel-sub" id="positions-sub"></p>
+                </div>
+              </div>
+              <div class="table-wrap" role="region" aria-labelledby="positions-title" tabindex="0">
+                <table class="data" id="positions-table"></table>
+              </div>
+            </section>
+            <details class="run-details" id="portfolio-run"><summary>Engine run details</summary><div></div></details>
+          </div>
+        </section>
+
+        <!-- ===================== Auction ===================== -->
+        <section class="view" id="view-auction" aria-labelledby="view-title" hidden>
+          <form class="panel controls" id="auction-form" novalidate>
+            <div class="field field-wide">
+              <label for="book-file">Bid book</label>
+              <select id="book-file"></select>
+            </div>
+            <div class="field field-quote">
+              <label for="auction-size">Requested size</label>
+              <div class="input-unit">
+                <input id="auction-size" type="text" inputmode="decimal" autocomplete="off" value="400" aria-describedby="size-hint">
+              </div>
+              <span class="hint" id="size-hint">Quantity in the book's unit</span>
+            </div>
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary" id="run-auction">Run auction</button>
+            </div>
+            <p class="run-status" id="auction-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="alerts" id="auction-alerts"></div>
+          <div class="results" id="auction-results">
+            <div class="instrument-strip panel" id="book-strip"></div>
+            <div class="kpis kpis-6" id="auction-kpis"></div>
+            <div class="grid-2-1 grid-auction">
+              <section class="panel" aria-labelledby="demand-chart-title">
+                <div class="panel-head">
+                  <div>
+                    <h2 id="demand-chart-title">Cumulative demand</h2>
+                    <p class="panel-sub" id="demand-chart-sub">Price against cumulative bid quantity</p>
+                  </div>
+                </div>
+                <div class="chart" id="demand-chart"></div>
+                <ul class="legend" id="demand-legend"></ul>
+              </section>
+              <section class="panel" aria-labelledby="ladder-title">
+                <div class="panel-head"><div><h2 id="ladder-title">Bid ladder</h2>
+                  <p class="panel-sub">Arc elasticity to the next lower level · <span class="marginal-mark">▸</span> highlighted row is the marginal level</p></div></div>
+                <div class="table-wrap" role="region" aria-labelledby="ladder-title" tabindex="0">
+                  <table class="data" id="ladder-table"></table>
+                </div>
+              </section>
+            </div>
+            <section class="panel" aria-labelledby="alloc-title">
+              <div class="panel-head"><div><h2 id="alloc-title">Allocation by bid</h2>
+                <p class="panel-sub" id="alloc-sub"></p></div></div>
+              <div class="table-wrap" role="region" aria-labelledby="alloc-title" tabindex="0">
+                <table class="data" id="alloc-table"></table>
+              </div>
+            </section>
+            <details class="run-details" id="auction-run"><summary>Engine run details</summary><div></div></details>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">Every number on this page is computed by the C++ engine; the browser only formats it.</footer>
+    </div>
+  </div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+</body>
+</html>

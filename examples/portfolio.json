@@ -1,0 +1,47 @@
+{
+  "portfolio_id": "SAMPLE",
+  "settlement": "2026-12-14",
+  "positions": [
+    {
+      "position_id": "P1",
+      "bond_id": "FIX-2031",
+      "quantity_face": 50000000,
+      "quote": {
+        "type": "clean",
+        "value": 101.25
+      }
+    },
+    {
+      "position_id": "P2",
+      "bond_id": "ZERO-2029",
+      "quantity_face": 30000000,
+      "z_spread": 0.004
+    },
+    {
+      "position_id": "P3",
+      "bond_id": "STEP-2032",
+      "quantity_face": 20000000,
+      "z_spread": 0.0085
+    },
+    {
+      "position_id": "P4",
+      "bond_id": "AMORT-2030",
+      "quantity_face": 25000000,
+      "quote": {
+        "type": "clean",
+        "value": 101.5
+      }
+    },
+    {
+      "position_id": "P5",
+      "bond_id": "USD-2030",
+      "quantity_face": 5000000,
+      "z_spread": 0.006
+    },
+    {
+      "position_id": "P6",
+      "bond_id": "FIX-2031",
+      "quantity_face": -10000000
+    }
+  ]
+}

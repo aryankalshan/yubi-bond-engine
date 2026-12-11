@@ -1,0 +1,83 @@
+{
+  "bonds": [
+    {
+      "id": "EOM-LEAP",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": true,
+      "type": "fixed",
+      "issue_date": "2023-08-31",
+      "maturity_date": "2028-08-31",
+      "coupon_rate": 0.07,
+      "day_count": "30U/360",
+      "day_count_eom": true,
+      "coupon_roll": "ModifiedFollowing"
+    },
+    {
+      "id": "SHORT-FIRST",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2026-02-10",
+      "first_coupon_date": "2026-05-15",
+      "maturity_date": "2030-05-15",
+      "coupon_rate": 0.07,
+      "day_count": "ACT/ACT ICMA",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "LONG-FIRST-AND-LAST",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2026-01-10",
+      "first_coupon_date": "2026-09-15",
+      "penultimate_coupon_date": "2029-09-15",
+      "maturity_date": "2030-06-15",
+      "coupon_rate": 0.07,
+      "day_count": "ACT/ACT ICMA",
+      "coupon_roll": "Following"
+    },
+    {
+      "id": "OPPOSITE-ROLLS",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-08-15",
+      "maturity_date": "2027-08-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following",
+      "redemption_roll": "Preceding"
+    },
+    {
+      "id": "EX-COUPON",
+      "currency": "INR",
+      "face": 100,
+      "frequency": 2,
+      "calendar": "SAMPLE-IN",
+      "end_of_month": false,
+      "type": "fixed",
+      "issue_date": "2025-03-15",
+      "maturity_date": "2030-03-15",
+      "coupon_rate": 0.07,
+      "day_count": "30E/360",
+      "coupon_roll": "Following",
+      "ex_coupon": {
+        "days": 10,
+        "day_type": "calendar"
+      }
+    }
+  ]
+}

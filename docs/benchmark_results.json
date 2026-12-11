@@ -1,0 +1,400 @@
+{
+  "revision": "de1b48cd839768da366337c1f43226ec89fe1da5",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "usable_cpus": 2,
+  "workloads": {
+    "demo": {
+      "bench": {
+        "report": "benchmark",
+        "engine_version": "1.0.0",
+        "machine": {
+          "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+          "hardware_threads": 2,
+          "compiler": "13.3.0"
+        },
+        "workload": {
+          "positions": 1000,
+          "scenarios": 10,
+          "bond_scenario_valuations": 10000,
+          "average_eligible_cash_flows": 28.764,
+          "maximum_eligible_cash_flows": 119,
+          "mix": "50% fixed, 15% zero, 15% step, 20% amortizing"
+        },
+        "input_load_and_schedule_ms": 22.395155,
+        "single_bond": {
+          "price_and_risk_kernel": {
+            "unit": "ns",
+            "samples": 100000,
+            "p50": 615,
+            "p95": 1977,
+            "p99": 2854
+          },
+          "settle_then_price": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 734,
+            "p95": 5976,
+            "p99": 9765
+          },
+          "implied_yield_solve": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 562,
+            "p95": 6291,
+            "p99": 8707
+          }
+        },
+        "single_worker": {
+          "workers": 1,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 100,
+            "p50": 5.296947,
+            "p95": 7.017324,
+            "p99": 8.132266
+          },
+          "last_run_setup_ms": 2.653392,
+          "last_run_valuation_ms": 1.370122,
+          "last_run_aggregation_ms": 0.066127,
+          "bond_scenarios_per_second_at_p50": 1887879.9429180617
+        },
+        "multi_worker": {
+          "workers": 2,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 100,
+            "p50": 3.645801,
+            "p95": 4.648341,
+            "p99": 7.215959
+          },
+          "last_run_setup_ms": 2.592592,
+          "last_run_valuation_ms": 1.332007,
+          "last_run_aggregation_ms": 0.110486,
+          "bond_scenarios_per_second_at_p50": 2742881.4682973647
+        },
+        "identical_across_worker_counts": true,
+        "peak_rss_mib_before_reference_mode": 18.9375,
+        "reference_mode": {
+          "compute_ms": 7.960276,
+          "max_abs_dirty_price_difference_per_100": 0
+        },
+        "checksum": 9509126.648047902
+      },
+      "end_to_end": [
+        {
+          "detail": "totals",
+          "workers": 1,
+          "runs": 11,
+          "wall_seconds_median": 0.03346066599988262,
+          "wall_seconds_min": 0.028355051999824354,
+          "wall_seconds_max": 0.03921346100014489,
+          "peak_rss_mib": 15.50390625,
+          "output_mib": 0.0021619796752929688,
+          "median_run_phases_ms": {
+            "load": 23.108,
+            "setup": 4.554,
+            "valuation": 1.796,
+            "aggregation": 0.08,
+            "output": 0.114,
+            "total": 29.706,
+            "workers": 1.0
+          }
+        },
+        {
+          "detail": "totals",
+          "workers": 2,
+          "runs": 11,
+          "wall_seconds_median": 0.03219733600008112,
+          "wall_seconds_min": 0.0262488830003349,
+          "wall_seconds_max": 0.04732232399965142,
+          "peak_rss_mib": 15.50390625,
+          "output_mib": 0.0021619796752929688,
+          "median_run_phases_ms": {
+            "load": 19.744,
+            "setup": 4.5,
+            "valuation": 3.44,
+            "aggregation": 0.157,
+            "output": 0.151,
+            "total": 28.146,
+            "workers": 2.0
+          }
+        },
+        {
+          "detail": "full",
+          "workers": 2,
+          "runs": 11,
+          "wall_seconds_median": 0.044673466000404005,
+          "wall_seconds_min": 0.04268638099983946,
+          "wall_seconds_max": 0.048822769000253174,
+          "peak_rss_mib": 15.50390625,
+          "output_mib": 2.249802589416504,
+          "median_run_phases_ms": {
+            "load": 20.788,
+            "setup": 3.123,
+            "valuation": 1.124,
+            "aggregation": 0.096,
+            "output": 16.126,
+            "total": 41.34,
+            "workers": 2.0
+          }
+        }
+      ]
+    },
+    "standard": {
+      "bench": {
+        "report": "benchmark",
+        "engine_version": "1.0.0",
+        "machine": {
+          "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+          "hardware_threads": 2,
+          "compiler": "13.3.0"
+        },
+        "workload": {
+          "positions": 10000,
+          "scenarios": 100,
+          "bond_scenario_valuations": 1000000.0,
+          "average_eligible_cash_flows": 28.1495,
+          "maximum_eligible_cash_flows": 124,
+          "mix": "50% fixed, 15% zero, 15% step, 20% amortizing"
+        },
+        "input_load_and_schedule_ms": 190.791522,
+        "single_bond": {
+          "price_and_risk_kernel": {
+            "unit": "ns",
+            "samples": 100000,
+            "p50": 633,
+            "p95": 2116,
+            "p99": 2870
+          },
+          "settle_then_price": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 1001,
+            "p95": 6261,
+            "p99": 10098
+          },
+          "implied_yield_solve": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 543,
+            "p95": 5205,
+            "p99": 7210
+          }
+        },
+        "single_worker": {
+          "workers": 1,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 30,
+            "p50": 234.672348,
+            "p95": 272.485239,
+            "p99": 274.15523
+          },
+          "last_run_setup_ms": 53.404623,
+          "last_run_valuation_ms": 170.879023,
+          "last_run_aggregation_ms": 13.63247,
+          "bond_scenarios_per_second_at_p50": 4261260.470279182
+        },
+        "multi_worker": {
+          "workers": 2,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 30,
+            "p50": 140.665454,
+            "p95": 198.647278,
+            "p99": 223.522533
+          },
+          "last_run_setup_ms": 26.961713,
+          "last_run_valuation_ms": 78.627911,
+          "last_run_aggregation_ms": 12.191767,
+          "bond_scenarios_per_second_at_p50": 7109066.025550238
+        },
+        "identical_across_worker_counts": true,
+        "peak_rss_mib_before_reference_mode": 220.5625,
+        "reference_mode": {
+          "compute_ms": 769.387214,
+          "max_abs_dirty_price_difference_per_100": 0
+        },
+        "checksum": 9583424.544999955
+      },
+      "end_to_end": [
+        {
+          "detail": "totals",
+          "workers": 1,
+          "runs": 7,
+          "wall_seconds_median": 0.4655293830001028,
+          "wall_seconds_min": 0.44773443499980203,
+          "wall_seconds_max": 0.5058986249996451,
+          "peak_rss_mib": 103.04296875,
+          "output_mib": 0.017951011657714844,
+          "median_run_phases_ms": {
+            "load": 210.405,
+            "setup": 52.408,
+            "valuation": 169.91,
+            "aggregation": 12.119,
+            "output": 4.743,
+            "total": 451.259,
+            "workers": 1.0
+          }
+        },
+        {
+          "detail": "totals",
+          "workers": 2,
+          "runs": 7,
+          "wall_seconds_median": 0.3631391359999725,
+          "wall_seconds_min": 0.34541750100015634,
+          "wall_seconds_max": 0.3910176419999516,
+          "peak_rss_mib": 120.75,
+          "output_mib": 0.017951011657714844,
+          "median_run_phases_ms": {
+            "load": 201.488,
+            "setup": 42.898,
+            "valuation": 88.009,
+            "aggregation": 12.279,
+            "output": 4.081,
+            "total": 350.269,
+            "workers": 2.0
+          }
+        },
+        {
+          "detail": "full",
+          "workers": 2,
+          "runs": 7,
+          "wall_seconds_median": 1.3200003940000897,
+          "wall_seconds_min": 1.1706142150001142,
+          "wall_seconds_max": 1.3806806669999787,
+          "peak_rss_mib": 120.8984375,
+          "output_mib": 114.77123069763184,
+          "median_run_phases_ms": {
+            "load": 223.009,
+            "setup": 49.428,
+            "valuation": 102.842,
+            "aggregation": 21.255,
+            "output": 893.664,
+            "total": 1291.927,
+            "workers": 2.0
+          }
+        }
+      ]
+    },
+    "stress": {
+      "bench": {
+        "report": "benchmark",
+        "engine_version": "1.0.0",
+        "machine": {
+          "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+          "hardware_threads": 2,
+          "compiler": "13.3.0"
+        },
+        "workload": {
+          "positions": 10000,
+          "scenarios": 1000,
+          "bond_scenario_valuations": 10000000.0,
+          "average_eligible_cash_flows": 28.1495,
+          "maximum_eligible_cash_flows": 124,
+          "mix": "50% fixed, 15% zero, 15% step, 20% amortizing"
+        },
+        "input_load_and_schedule_ms": 234.506123,
+        "single_bond": {
+          "price_and_risk_kernel": {
+            "unit": "ns",
+            "samples": 100000,
+            "p50": 640,
+            "p95": 2171,
+            "p99": 2970
+          },
+          "settle_then_price": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 1052,
+            "p95": 6510,
+            "p99": 10549
+          },
+          "implied_yield_solve": {
+            "unit": "ns",
+            "samples": 10000,
+            "p50": 540,
+            "p95": 5127,
+            "p99": 7168
+          }
+        },
+        "single_worker": {
+          "workers": 1,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 9,
+            "p50": 2381.281572,
+            "p95": 2562.423193,
+            "p99": 2562.423193
+          },
+          "last_run_setup_ms": 202.110716,
+          "last_run_valuation_ms": 1858.637947,
+          "last_run_aggregation_ms": 79.536539,
+          "bond_scenarios_per_second_at_p50": 4199419.387267656
+        },
+        "multi_worker": {
+          "workers": 2,
+          "compute_only": {
+            "unit": "ms",
+            "samples": 9,
+            "p50": 1177.405421,
+            "p95": 1671.056123,
+            "p99": 1671.056123
+          },
+          "last_run_setup_ms": 167.093937,
+          "last_run_valuation_ms": 994.39668,
+          "last_run_aggregation_ms": 89.44191,
+          "bond_scenarios_per_second_at_p50": 8493251.195927694
+        },
+        "identical_across_worker_counts": true,
+        "peak_rss_mib_before_reference_mode": 1047.2734375,
+        "reference_mode": {
+          "compute_ms": 9296.894601,
+          "max_abs_dirty_price_difference_per_100": 0
+        },
+        "checksum": 9583424.544999955
+      },
+      "end_to_end": [
+        {
+          "detail": "totals",
+          "workers": 1,
+          "runs": 5,
+          "wall_seconds_median": 2.2134570470002473,
+          "wall_seconds_min": 2.1355813400000443,
+          "wall_seconds_max": 2.270109861000037,
+          "peak_rss_mib": 377.36328125,
+          "output_mib": 0.1764059066772461,
+          "median_run_phases_ms": {
+            "load": 208.519,
+            "setup": 157.49,
+            "valuation": 1717.019,
+            "aggregation": 71.134,
+            "output": 34.782,
+            "total": 2190.736,
+            "workers": 1.0
+          }
+        },
+        {
+          "detail": "totals",
+          "workers": 2,
+          "runs": 5,
+          "wall_seconds_median": 1.3883295690002342,
+          "wall_seconds_min": 1.340892660999998,
+          "wall_seconds_max": 1.4820280349999848,
+          "peak_rss_mib": 395.23828125,
+          "output_mib": 0.1764059066772461,
+          "median_run_phases_ms": {
+            "load": 234.614,
+            "setup": 168.074,
+            "valuation": 835.35,
+            "aggregation": 84.025,
+            "output": 40.507,
+            "total": 1364.296,
+            "workers": 2.0
+          }
+        }
+      ]
+    }
+  }
+}

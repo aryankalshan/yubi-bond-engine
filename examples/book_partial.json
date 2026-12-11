@@ -1,0 +1,27 @@
+{
+  "book_id": "AUCTION-1-TOP",
+  "security_id": "FIX-2031",
+  "currency": "INR",
+  "quantity_unit": "INR million face",
+  "price_basis": "clean price per 100 original face",
+  "coverage": "partial",
+  "sizes": [
+    0,
+    90,
+    150
+  ],
+  "bids": [
+    {
+      "price": 101.5,
+      "quantity": 40
+    },
+    {
+      "price": 101.4,
+      "quantity": 30
+    },
+    {
+      "price": 101.4,
+      "quantity": 20
+    }
+  ]
+}

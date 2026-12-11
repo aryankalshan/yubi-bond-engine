@@ -1,0 +1,45 @@
+{
+  "book_id": "AUCTION-1",
+  "security_id": "FIX-2031",
+  "currency": "INR",
+  "quantity_unit": "INR million face",
+  "price_basis": "clean price per 100 original face",
+  "coverage": "complete",
+  "sizes": [
+    60,
+    150,
+    400
+  ],
+  "bids": [
+    {
+      "bidder": "A",
+      "price": 101.5,
+      "quantity": 40
+    },
+    {
+      "bidder": "B",
+      "price": 101.4,
+      "quantity": 30
+    },
+    {
+      "bidder": "C",
+      "price": 101.4,
+      "quantity": 20
+    },
+    {
+      "bidder": "D",
+      "price": 101.25,
+      "quantity": 25
+    },
+    {
+      "bidder": "E",
+      "price": 101.25,
+      "quantity": 75
+    },
+    {
+      "bidder": "F",
+      "price": 101.0,
+      "quantity": 100
+    }
+  ]
+}
