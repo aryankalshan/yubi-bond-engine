@@ -1,106 +1,102 @@
-# Yubi Campus Challenge — Submission
+# Problem 1 - High-Precision Bond Pricing Engine
 
-- **Candidate:** `ARYAN`
-- **College roll number:** `2023MT10693`
-- **Problem:** Problem 1 – High-Precision Bond Pricing Engine
-- **Repository:** https://github.com/aryankalshan/yubi-bond-engine (private; reviewer access must be granted separately)
-- **Verified engine revision:** `57aaf52878c42ab084c2c0383425167092a7849a` (the final checkout SHA is sent to the coordinator)
+- **Candidate Name:** Aryan
+- **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
+- **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
+- **Target Commit Hash:** `d553de4cc6ce969330dee246ff1d0f0c6a04c2c1` (updated after final verification)
 
-## Problem Definition
+## 1. Problem Definition
 
-A fixed-income analyst needs to price a bond from its terms and a market snapshot, see which cash flows a buyer actually receives, understand rate sensitivity, shock a portfolio, and see what buyers bid at each price.
+Build a deterministic, high-throughput bond pricer handling market snapshots,
+term-sheet conventions, day counts, cash-flow schedules, and demand elasticity.
+Support fixed, zero-coupon, step-rate, and scheduled amortizing bonds. Bundled
+calendars and market levels are illustrative.
 
-## Solution Approach, Use Case and Trade-offs
+## 2. Solution Approach with Use Case
 
-A C++20 CLI: terms + calendar → dated schedule → entitlement at settlement → price, yield, Z-spread and risk; scenarios reuse the same cash flows; bids drive a separate demand report.
+1. An analyst supplies JSON term sheets, calendars, market data, and settlement.
+2. The engine validates inputs, builds schedules, and determines buyer entitlement.
+3. The analyst prices from yield or curve, solves implied yield/Z-spread, and examines
+   accrued interest, duration, convexity, DV01, and each payment's present value.
+4. Portfolio shocks reuse prepared flows; auction bids produce demand ladders,
+   elasticity, allocations, clearing prices, and execution VWAP.
 
-- One accrual rule (rate × principal × day-count fraction) over per-market special cases.
-- Street-convention yield time: exact par on coupon dates, but it differs from QuantLib for 30/360 February month-ends.
-- Strict inputs (unknown keys, ambiguous day counts and implicit stubs rejected) over leniency.
-- No third-party C++ libraries; QuantLib is used only to check results.
+Strict validation rejects ambiguity. One accrual formula improves consistency;
+explicit conventions take precedence where library definitions differ.
 
-Not supported: floating, callable, inflation-linked or defaultable bonds, bootstrapping, key-rate risk, continuous demand models.
+## 3. User Interface Design
 
-## User Interface Design
+The CLI returns JSON or readable pricing/demand tables. The optional browser offers
+Bond Pricing, Portfolio Scenarios, and Auction Demand, with keyboard access, charts,
+diagnostics, and downloads. Partial failures retain valid results.
+`docker compose up --build` starts the dashboard; README gives the sample-evaluation command.
 
-`bondengine analyze | schedule | portfolio | demand | demo`. JSON for machines, text tables for people on `analyze` and `demand`. Results on stdout, diagnostics on stderr; exit 0 complete, 2 partial, 1 failed. Optional dashboard (`./scripts/dashboard.sh`, localhost:8050): a localhost adapter passes validated arguments to the same executable for pricing, scenario and auction views, each with charts, matching tables and JSON download.
+## 4. System Architecture & Technical Approach
 
-## System Architecture & Technical Approach
+Modular C++20 separates strict JSON utilities, input contracts, calculation, and
+reporting. Python's standard-library HTTP adapter invokes the executable without a
+shell; the browser formats engine results.
 
-Component diagrams, request flow, and container packaging are documented in
-[ARCHITECTURE.md](ARCHITECTURE.md). The full browser application builds and starts with
-`docker compose up --build`; open http://localhost:8050/. The CLI evaluation command
-and image build details are in [README.md](README.md).
+Pipeline: terms/calendar -> schedule -> settlement entitlement -> valuation.
+Dirty price is eligible-payment PV; clean equals dirty minus accrued interest, per
+100 original face. Curves interpolate log discount factors without extrapolation.
+Bracketed Newton solvers use log-price for stability. Prepared portfolio flows store
+amount, time, pillar index, and interpolation weight, avoiding repeated schedule work.
+ARCHITECTURE.md contains the component diagram.
 
-`core` (no I/O) holds dates, schedules, curves, valuation, demand and portfolio; `io` validates JSON; `cli` composes them. Curves interpolate discount factors log-linearly. Inversion uses bracketed Newton on log-price, which avoids overflow on long bonds. The portfolio engine precomputes each cash flow's pillar index and weight once; a scenario only shifts curve nodes.
+## 5. Invariants, Concurrency & Edge Conditions
 
-## Invariants, Concurrency & Edge Conditions
+Tests enforce dirty = clean + accrued, par fixtures, monotonicity/convexity,
+inverse-price round trips, zero-shock identity, and fills bounded by bids/request.
+Workers write separate slots; serial input-order reduction preserves deterministic
+output across worker counts within one build/platform.
 
-Dirty = clean + accrued; price = par when yield = coupon on a coupon date (30/360, ICMA); price falls and is convex in yield; zero shock equals base exactly; fills never exceed demand or request. Workers write only their own slots and totals are summed serially, so output is byte-identical across worker counts. Handled: stubs, leap February, opposite coupon/redemption rolls, pending payments, ex-coupon negative accrual, negative rates, closed bonds, tied cutoffs, undersubscription, partial books, failed positions.
+Coverage includes stubs, leap February, month ends, opposite rolls, pending coupons,
+negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
+undersubscription, and isolated position failures. All 79 unit/CLI/oracle/API tests
+passed on Windows and Linux containers; CLI tests include 400 seeded mutations.
+Desktop/mobile Chrome checks cover all three views, keyboard paths, and downloads.
 
-Checks: 43 C++ tests, 16 CLI tests (including input fuzzing), 12 QuantLib comparison tests,
-and 8 dashboard API tests passed on the native Windows build and inside the Linux Docker
-verification target. Desktop/mobile browser checks passed against the dashboard container.
-Curve and yield prices agree within 1e-11 per 100 in the matching QuantLib cases.
+## 6. Empirical Benchmarks & Performance Metrics
 
-## Empirical Benchmarks & Performance Metrics
-
-2 vCPU Xeon 2.1 GHz VM, GCC 13.3, synthetic seeded portfolios (about 28 cash flows per bond; details in `docs/BENCHMARKS.md`).
+Recorded baseline: Ubuntu 24.04, GCC 13.3, two Xeon 2.1 GHz vCPUs, 7.8 GiB RAM;
+seeded portfolios average approximately 28 cash flows. These are original measurements,
+not a fresh stress-benchmark run.
 
 | Measure | Result |
 |---|---|
-| Single bond price + risk, p50 / p95 / p99 | 0.63 / 2.1 / 2.9 µs (100k samples) |
-| 10k × 100 compute p50, 1 / 2 workers | 235 / 141 ms (p99 274 / 224, 30 runs) |
-| 10k × 1,000 compute p50, 1 / 2 workers | 2.38 / 1.18 s (9 runs), 8.5 M valuations/s |
-| 10k × 1,000 end to end, 2 workers | 1.39 s, 395 MiB peak |
-| Fresh clone → build + samples | 13–14 s |
+| Curve price/risk p50/p95/p99, 100k samples | 0.63/2.1/2.9 microseconds |
+| 10k positions x 100 scenarios, 1/2 workers, 30 runs | 235/141 ms median |
+| 10k x 1,000, 1/2 workers, 9 runs | 2.38/1.18 s median |
+| Stress end-to-end, 2 workers | 1.39 s; 395 MiB peak |
 
-The CLI and dashboard images were built from the official Ubuntu 24.04 base and tested
-on Docker Desktop Linux/amd64 on 11 December 2026. The CLI demo passed with networking
-disabled. Images build locally using the repository's Dockerfile and Compose configuration;
-no prebuilt image has been published to a container registry.
+Matching QuantLib cases agree within 1e-8 price tolerance. Dependencies are frozen
+by base digest, archive snapshot, exact versions, and wheel hashes. Container timing
+and baseline assumptions are in docs/BENCHMARKS.md.
+Clean-export build plus offline demo took 129.0 seconds with an empty builder cache,
+including the base download, on an i5-1335U host with 12 Docker CPUs and 3.67 GiB RAM.
 
-## Trade-Off Analysis & Scalability Limits
+## 7. Trade-Off Analysis & Scalability Limits
 
-At 10k × 100 input parsing leads (full-detail output when requested); at 10k × 1,000 valuation leads. **Projected, not measured:** at 10× the stress size, compute is about 11 s but the in-memory result matrix needs about 3 GiB. Next step: aggregate while valuing, then more cores and vectorised `exp`. Dense storage was chosen for simple, reproducible per-position output.
+Dense results simplify per-position reports but use 32 bytes per position/scenario.
+At 10x stress scale, the matrix approaches 3 GiB; projected compute is approximately
+11 seconds on two workers. Aggregate during valuation, retain detailed rows on demand,
+then add cores and vectorized exponentials. Parsing dominates smaller jobs;
+valuation dominates stress jobs. Floating, callable, inflation-linked, and defaultable
+instruments are outside scope.
 
-## AI Assistance Audit Log
+## 8. AI Assistance Audit Log
 
-**Tools:** Claude (Sonnet 5.5, agentic session) wrote the code, tests, sample data and documents from the project plan and implementation prompt. The plan records an earlier Gemini discussion. Further AI assistance was used for local verification, container packaging, documentation, and repository publication. QuantLib 1.44 is the non-AI oracle.
+Tools: Claude Sonnet 5.5 and Opus 5.5 for implementation/documentation; earlier Gemini
+planning (model unrecorded); OpenAI Codex (GPT-6) for verification, containers,
+dependency locking, documentation, and GitHub preparation. QuantLib 1.44 is the
+independent non-AI reference.
 
-**Real AI-generated flaws:**
+AI-generated workloads allowed issue dates after settlement. The demo exposed
+`SETTLEMENT_BEFORE_ISSUE`; requiring at least one month's bond age fixed generation.
+A benchmark reference reused one curve across currencies; selecting per-position
+curves and adding a regression test fixed the discrepancy.
 
-1. *Workload generator issued bonds after settlement.* Diagnosis: bond age could be zero months while the issue day was random. Evidence: demo step 14 failed with `SETTLEMENT_BEFORE_ISSUE [B172]`. Fix: minimum age one month; the step passes.
-2. *Dockerfile `# syntax=` line* forced an extra Docker Hub download. Evidence: build failed resolving `docker/dockerfile:1`. Fix: line removed; the build completed.
-3. *Benchmark reference mode used the first curve for every bond.* Evidence: on the two-currency sample it disagreed by 8.57 per 100. Fix: per-position curve, plus a test.
-4. *Dashboard skip link changed the view*: its `#main` hash was routed as Bond Pricing. Evidence: browser check. Fix: non-route hashes ignored.
-
-**Candidate review:**
-
-I used AI-assisted tooling to build and validate the application on Windows and in
-Linux containers. All 79 automated tests passed: 43 C++ unit tests, 16 CLI tests,
-12 independent QuantLib comparison tests, and 8 dashboard API tests. These checks
-covered financial conventions, price and yield round trips, scenario consistency,
-invalid inputs, partial failures, deterministic output across worker counts, and
-400 seeded input mutations.
-
-I checked the complete sample workflow and the dashboard's Bond Pricing, Portfolio
-Scenarios, and Auction Demand views through automated Chrome tests. The browser
-checks covered repricing, keyboard navigation, JSON downloads, error diagnostics,
-and layouts at desktop and mobile widths. I also verified that the CLI demo runs
-inside its Docker container with external networking disabled.
-
-For reproducible startup, I added a dashboard Docker target and Compose configuration
-so the full browser application builds and starts with `docker compose up --build`.
-I checked the container health check and ran the browser walkthrough against the
-actual container. I documented the component architecture, request flow, build
-targets, and run commands, and corrected outdated documentation about dashboard
-availability and container verification.
-
-I kept the implementation's limits explicit: the bundled calendars and market data
-are illustrative, some financial conventions intentionally differ from QuantLib,
-and deterministic output is claimed within one build and platform. The performance
-figures above are the recorded benchmark results; this verification pass did not
-repeat the full stress benchmark. The images were built and tested locally, and
-the repository contains everything needed to rebuild them; no prebuilt registry
-image is claimed.
+I used AI-assisted tooling to review test results, verify offline execution, exercise
+the dashboard, and document limitations rather than claim unsupported products or
+unmeasured scalability.

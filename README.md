@@ -7,6 +7,21 @@ and what buyers have bid at each price level.
 
 ## Run it
 
+### Assignment evaluation: one command
+
+From the repository root, with Docker running:
+
+```sh
+docker compose --profile evaluation run --build --rm evaluation
+```
+
+This builds the CLI image, runs every sample workflow end to end with runtime
+networking disabled, and exits successfully only when all sample checks pass.
+It works in Bash, PowerShell 7, and Windows PowerShell 5.1. The dashboard below is
+an additional interface. See [docker/README.md](docker/README.md) for immutable
+base-image, package-snapshot, exact-version, and Python hash locks, and
+[docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) for final submission steps.
+
 ### Full application: one command
 
 Install Docker Desktop with Linux containers (or Docker Engine with the Compose plugin),
@@ -37,8 +52,8 @@ published to Docker Hub or GitHub Container Registry.
 
 ### CLI evaluation: build and run
 
-**One evaluation command** (Docker with BuildKit; the build needs network access to pull
-the base image and Ubuntu packages, the run needs none):
+**Equivalent direct Docker command** (Docker with BuildKit; the build needs network
+access for the pinned base and package snapshot, the run needs none):
 
 ```sh
 docker build -t bondengine . && docker run --rm bondengine
@@ -100,6 +115,8 @@ only, part of `scripts/verify.sh`) and `python3 tests/dashboard/browser_check.py
 /path/to/chrome` (Playwright: every view at 1440 px and 390 px, keyboard paths, partial and
 invalid inputs, downloads). Add `--base-url http://localhost:8050` to the browser check
 to test an already running dashboard container instead of starting a native server.
+Install its pinned client dependencies using
+`python -m pip install --require-hashes --only-binary=:all: -r tests/browser-requirements.txt`.
 
 ## Use your own data
 
@@ -217,6 +234,14 @@ in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
 Verified on 11 December 2026 using Docker Desktop with Linux/amd64 containers:
 
+- With the final dependency pins, a clean Git export built in a fresh isolated
+  builder and completed the offline demo in **129.018 seconds**, including the
+  base-image download and image import. Docker/builder installation was excluded.
+  An uncached build with the base already present took 71.074 seconds including
+  the demo; the exact cached Compose evaluation command took 4.395 seconds.
+  See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
+  [docs/container-validation.json](docs/container-validation.json) for environment
+  details and the limits of these single-run measurements.
 - The default CLI image built from the official Ubuntu 24.04 base. The full sample
   demo passed with container networking disabled (`docker run --rm --network none bondengine`).
 - The Compose dashboard image built, started, and passed its HTTP health check.

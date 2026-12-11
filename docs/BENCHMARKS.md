@@ -87,5 +87,26 @@ per-position rows only when asked, followed by more cores and a vectorised `exp`
 | Fresh `git clone` → `scripts/evaluate.sh` (configure, compile, all samples), 3 runs | 12.9–14.2 s |
 | `docker build --no-cache` against a **stand-in** Ubuntu 24.04 base, incl. package install | 32 s |
 
-Not measured: the real `ubuntu:24.04` image. Docker Hub was unreachable, so the image pull
-is not included and the Dockerfile is unverified against the published base.
+The historical stand-in timing above does not include a Docker Hub image pull.
+The official Ubuntu base and pinned dependency build were subsequently verified;
+the new measurement below is separate from the original financial benchmarks.
+
+### Pinned build validation, 11 December 2026
+
+Windows host: Intel Core i5-1335U (10 cores, 12 logical processors), Docker Desktop
+4.86.0, Engine 29.7.2, Linux/amd64 containers, GCC 13.3, four parallel build jobs.
+The Ubuntu manifest and signed package snapshot are frozen in `docker/README.md`.
+
+| Path | Build | Build + offline sample demo | Result |
+|---|---|---|---|
+| `docker build --no-cache` with base image already present | 70.172 s | 71.074 s | All sample workflows passed; below 180 s |
+| Clean Git export, fresh isolated builder, no base/layer/package caches | 127.342 s | 129.018 s | Includes base download and image import; all samples passed |
+| Exact Compose evaluation command with cached layers | - | 4.395 s | All sample workflows passed |
+
+This is one wall-clock run, not a latency distribution. Network and host load affect
+startup; the first row excludes the initial base-image download and Docker setup.
+The fresh-builder row includes the base-image pull but excludes installation/startup
+of Docker and the builder itself. Docker had 12 CPUs and 3,941,216,256 bytes of
+memory available. These are measured results on this host, not a universal network
+or hardware guarantee. Raw records and test summaries are in
+[container-validation.json](container-validation.json).

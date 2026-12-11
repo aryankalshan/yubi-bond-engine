@@ -88,6 +88,7 @@ The [Dockerfile](Dockerfile) uses multiple build stages:
 
 | Target | Contents and behavior |
 |---|---|
+| `base` | Digest-pinned Ubuntu, checksum-verified public CA roots, and a fixed signed package snapshot. |
 | `toolchain` | Ubuntu 24.04 with GCC 13, CMake, and Ninja. |
 | `build` | Compiles the C++ engine into a Linux executable. |
 | `verify` | Builds and runs the 43 unit tests, 16 CLI tests, 12 QuantLib tests, and 8 dashboard API tests. QuantLib is a test dependency. Browser automation runs separately. |
@@ -107,7 +108,15 @@ the host port remains local and the adapter still validates Host headers. The he
 check tests HTTP availability; it does not perform a bond valuation. The server checks
 the engine during startup, and integration tests exercise actual calculations.
 
-Run the CLI evaluation with:
+Run the CLI sample evaluation with one cross-platform command:
+
+```sh
+docker compose --profile evaluation run --build --rm evaluation
+```
+
+The evaluation service selects `runtime`, disables runtime networking, runs all
+sample workflows, and exits. The dashboard remains outside that evaluation service.
+An equivalent direct Docker command is:
 
 ```sh
 docker build -t bondengine . && docker run --rm bondengine
@@ -116,6 +125,8 @@ docker build -t bondengine . && docker run --rm bondengine
 Images are built locally from this repository. No prebuilt registry image is currently
 published. Build tools are left out of the runtime targets; the dashboard has no npm
 or pip runtime dependencies. There are no required volumes or external services.
+The exact base, package snapshot, package versions, and test-wheel hashes are
+documented in [docker/README.md](docker/README.md).
 
 ## Validation boundaries
 
