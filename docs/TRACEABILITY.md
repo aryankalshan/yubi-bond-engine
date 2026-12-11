@@ -18,6 +18,10 @@
 | N5 reproducibility, time | `docs/BENCHMARKS.md` | `scripts/evaluate.sh` timed on a clean clone |
 | N6 traceability | reports carry ids, dates, snapshot, scenario and units | this table |
 
+The [full project review](PROJECT_REVIEW.md) records the current branch's additional
+calendar, helper-validation, HTTP, UTF-8 and benchmark portability regressions.
+Historical benchmark and prepared-submission evidence remains labeled separately.
+
 ## Tolerances (fixed before the comparisons were run)
 
 | Quantity | Tolerance |

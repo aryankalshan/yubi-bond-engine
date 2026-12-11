@@ -85,7 +85,7 @@ class Engine:
         cmd = [str(self.executable), *args]
         start = time.perf_counter()
         try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=ENGINE_TIMEOUT_S,
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=ENGINE_TIMEOUT_S,
                                cwd=str(self.data))
         except (subprocess.TimeoutExpired, OSError) as e:
             message = (f"engine timed out after {ENGINE_TIMEOUT_S} s" if isinstance(e, subprocess.TimeoutExpired)
@@ -342,7 +342,8 @@ def make_handler(app, allowed_hosts):
             handler = routes.get(self.path)
             if handler is None:
                 return self.send(HTTPStatus.NOT_FOUND, {"error": {"message": "not found"}})
-            if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            media_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if media_type != "application/json":
                 return self.send(HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
                                  {"error": {"message": "send application/json"}})
             try:

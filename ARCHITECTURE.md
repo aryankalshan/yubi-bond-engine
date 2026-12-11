@@ -91,7 +91,7 @@ The [Dockerfile](Dockerfile) uses multiple build stages:
 | `base` | Digest-pinned Ubuntu, checksum-verified public CA roots, and a fixed signed package snapshot. |
 | `toolchain` | Ubuntu 24.04 with GCC 13, CMake, and Ninja. |
 | `build` | Compiles the C++ engine into a Linux executable. |
-| `verify` | Builds and runs the 43 unit tests, 16 CLI tests, 12 QuantLib tests, and 8 dashboard API tests. QuantLib is a test dependency. Browser automation runs separately. |
+| `verify` | Builds and runs the C++ unit, CLI, QuantLib, dashboard API, and benchmark-runner regression suites. QuantLib is a test dependency. Browser automation runs separately. |
 | `cli` | Ubuntu runtime, the compiled executable, and sample JSON files. Runs the full demo by default. |
 | `dashboard` | Extends `cli` with Python and the dashboard assets. Starts the HTTP server on container port 8050 and includes an HTTP health check. |
 | `runtime` | The final default target; inherits the CLI image so the original evaluation command retains its behavior. |
@@ -141,8 +141,8 @@ documented in [docker/README.md](docker/README.md).
 - Playwright browser checks cover all three views, pricing interactions, downloads,
   keyboard access, error states, and desktop/mobile layouts.
 
-The 79 unit/CLI/oracle/API tests passed on the native Windows build and in the Linux
-Docker verification target. The browser checks passed in native-server mode and
-against the running dashboard container. Container verification used Linux/amd64
-on Docker Desktop on 11 December 2026. See the run instructions and verification
-notes in [README.md](README.md).
+The prepared submission revision passed 79 unit/CLI/oracle/API tests on Windows
+and Linux, plus browser checks in native-server and container modes. That evidence
+is preserved separately from subsequent hardening. Current branch checks and their
+platform scope are recorded in [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md).
+See the run instructions in [README.md](README.md).

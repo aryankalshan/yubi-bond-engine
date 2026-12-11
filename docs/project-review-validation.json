@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-11",
+  "branch": "edge-case-hardening",
+  "review_base_commit": "468fd8fa86ace4b114de339a65b206abbc3d5cbd",
+  "source_fingerprint": {
+    "algorithm": "SHA256(sorted path + NUL + SHA256(file bytes normalized to LF for text) + newline)",
+    "files": 63,
+    "sha256": "f208e23445074081cebe41b87a297c630c6316d3c616df3115b79ba561525a6f"
+  },
+  "candidate": {
+    "name": "Aryan",
+    "institution": "IIT Delhi",
+    "roll": "2023MT10693",
+    "problem": 1
+  },
+  "repository": {
+    "url": "https://github.com/aryankalshan/yubi-bond-engine",
+    "private": true,
+    "main_unchanged": "6b8a294bfc7420aef31bbeb888897d9551dc4c4f",
+    "submission_tag_unchanged": "submission-2023MT10693",
+    "submission_commit_unchanged": "5a939e6c9e528480485cb09d3b210ea8c508b9ed",
+    "submitted": false,
+    "reviewers_added": false
+  },
+  "tests": {
+    "cpp_unit": 51,
+    "cli": 20,
+    "quantlib": 12,
+    "dashboard_adapter": 14,
+    "benchmark_runner": 4,
+    "total": 101
+  },
+  "linux": {
+    "platform": "linux/amd64",
+    "gcc": "13.3.0",
+    "python": "3.12.3",
+    "quantlib": "1.44",
+    "passed": 101,
+    "full_suite": {
+      "local_log": "out/project-review-final-verify.log",
+      "sha256": "46c1ad28813b045ca35821d6cbd6367b7617ad902d4f7e6616f418fa616cf344"
+    },
+    "final_log_capture_harness_recheck": {
+      "local_log": "out/project-review-linux-api-final.log",
+      "sha256": "7f3f9deed46d601dfb08ccbf88e038ad87dea2f47a964334aa320e151aefcca9"
+    }
+  },
+  "windows": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "gcc": "16.1.0",
+    "python": "3.13.15",
+    "quantlib": "1.44",
+    "passed": 101,
+    "fresh_compile_warnings": 0,
+    "logs": {
+      "unit": {
+        "local_log": "out/project-review-native-unit.log",
+        "sha256": "6ea8e3e62c414292f02d285182d22adf0f375ff9e3ab9e875409a61f2ed5e084"
+      },
+      "cli": {
+        "local_log": "out/project-review-native-cli.log",
+        "sha256": "4603b330bc386f9cbf5ea0bea93cbeddf209b6b061755d7f2e2ae02743f7beee"
+      },
+      "oracle": {
+        "local_log": "out/project-review-native-oracle.log",
+        "sha256": "eb324818ed30c9c1bbef5dacd3f597fd4d7aed2eee107fb539967b8e6628e265"
+      },
+      "dashboard": {
+        "local_log": "out/project-review-native-api-final.log",
+        "sha256": "80f038b29a07cfd078762e98b432789896e812f71aad0358b00dbc3f5f7acfd1"
+      }
+    },
+    "benchmark_runner_tests_passed": 4
+  },
+  "browser": {
+    "browser": "installed Google Chrome",
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "checks_passed": 17,
+    "console_errors": 0,
+    "local_log": "out/project-review-browser.log",
+    "sha256": "5d19b007fd10518d99289a5ac917d4c7921fc9734a0edc777262ee61cef3e8df"
+  },
+  "sanitizers": {
+    "address": true,
+    "undefined_behavior": true,
+    "unit_passed": 51,
+    "cli_passed": 20,
+    "mutation_iterations": 400,
+    "mutation_seed": 20261214,
+    "reported_errors": 0,
+    "local_log": "out/project-review-sanitizer.log",
+    "sha256": "f37e2fc222f2bb00407aacd0148aa0cd380f430ca1ccc488d4896a70fcd72384"
+  },
+  "one_command_evaluation": {
+    "command": "docker compose --profile evaluation run --build --rm evaluation",
+    "exit_code": 0,
+    "elapsed_seconds": 23.4735485,
+    "cache": "dependencies already cached; CLI rebuilt",
+    "network": "disabled for evaluation container",
+    "local_log": "out/project-review-evaluation.log",
+    "sha256": "97e05802bde746d05a2d23712c901701ca3e0f16bf2e9cc544c7a3bdf001c642"
+  },
+  "native_demo_benchmark": {
+    "workload": "1000 bonds x 10 scenarios",
+    "exit_code": 0,
+    "peak_rss_mib": null,
+    "reason": "Windows os.wait4 unavailable",
+    "local_result": "out/project-review-native-benchmark.json",
+    "performance_baseline": false
+  },
+  "static": {
+    "javascript_syntax": "both files passed node --check",
+    "compose_config": "passed",
+    "submission_words": 721,
+    "relative_markdown_links": "checked by out/review_repository.py",
+    "json_and_python_syntax": "checked by out/review_repository.py",
+    "credential_signature_scan": "no matches; not exhaustive"
+  },
+  "limitations": [
+    "No new cold-download or stress-performance baseline",
+    "macOS RSS unit handling tested through simulation only",
+    "Original main, submission tag, report target and handoff remain older snapshots",
+    "Cutoff calendar date and designated reviewer usernames unknown",
+    "No formal submission made"
+  ]
+}

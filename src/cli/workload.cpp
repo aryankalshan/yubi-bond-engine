@@ -249,7 +249,7 @@ int cmd_bench(const std::vector<std::string>& argv, std::ostream& out, std::ostr
   const unsigned workers = static_cast<unsigned>(args.integer("workers", hardware, 1, 256));
   const long repeat = args.integer("repeat", 30, 1, 10000);
   const long kernel_samples = args.integer("kernel-samples", 100000, 100, 10000000);
-  const bool reference = args.get("reference").value_or("on") == "on";
+  const bool reference = args.on_off("reference", true);
 
   auto clock = Clock::now();
   const CalendarSet calendars = load_calendars((dir / "calendars.json").string());

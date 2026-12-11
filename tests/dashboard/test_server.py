@@ -11,6 +11,7 @@ import pathlib
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from unittest import mock
@@ -29,22 +30,32 @@ class Adapter(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.port = free_port()
+        # Windows pipes can fill after only a few KiB of access logs. Capture to
+        # a seekable file so the server never waits for this test to drain logs.
+        cls.log = tempfile.TemporaryFile(mode="w+t", encoding="utf-8")
         cls.proc = subprocess.Popen([sys.executable, str(ROOT / "dashboard" / "server.py"), "--engine", ENGINE,
-                                     "--port", str(cls.port)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                     "--port", str(cls.port)], stdout=cls.log, stderr=cls.log, text=True)
         for _ in range(100):
             try:
                 if cls.get("/api/health")[0] == 200:
                     return
             except OSError:
+                if cls.proc.poll() is not None:
+                    break
                 time.sleep(0.05)
-        raise RuntimeError(cls.proc.stderr.read())
+        if cls.proc.poll() is None:
+            cls.proc.terminate()
+        cls.proc.wait(timeout=5)
+        cls.log.seek(0)
+        details = cls.log.read()
+        cls.log.close()
+        raise RuntimeError(f"dashboard did not start: {details}")
 
     @classmethod
     def tearDownClass(cls):
         cls.proc.terminate()
         cls.proc.wait(timeout=5)
-        cls.proc.stdout.close()
-        cls.proc.stderr.close()
+        cls.log.close()
 
     @classmethod
     def request(cls, method, path, body=None, headers=None):
@@ -52,10 +63,12 @@ class Adapter(unittest.TestCase):
         data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
         h = {"Content-Type": "application/json"} if data is not None else {}
         h.update(headers or {})
-        conn.request(method, path, body=data, headers=h)
-        r = conn.getresponse()
-        raw = r.read()
-        conn.close()
+        try:
+            conn.request(method, path, body=data, headers=h)
+            r = conn.getresponse()
+            raw = r.read()
+        finally:
+            conn.close()
         try:
             return r.status, json.loads(raw)
         except json.JSONDecodeError:
@@ -156,6 +169,18 @@ class Adapter(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"Bond Pricing", page)
 
+    def test_json_media_type_uses_exact_case_insensitive_match(self):
+        _, before = self.get("/api/health")
+        for content_type in ("application/json-extra", "application/jsonp", "text/json"):
+            status, _ = self.request("POST", "/api/demand", {"size": 150},
+                                     {"Content-Type": content_type})
+            self.assertEqual(status, 415, content_type)
+        _, after = self.get("/api/health")
+        self.assertEqual(before["engine_runs"], after["engine_runs"])
+        status, result = self.request("POST", "/api/demand", {"book": "book.json", "size": 150},
+                                      {"Content-Type": "Application/JSON; charset=utf-8"})
+        self.assertEqual((status, result.get("exit_code")), (200, 0))
+
     def test_malformed_json_requests_are_rejected_and_server_recovers(self):
         bodies = [b'\xff', b'{"size":-5,"size":150}',
                   b'{"x":{"same":1,"same":2}}',
@@ -200,6 +225,20 @@ class Adapter(unittest.TestCase):
 
 
 class EngineFailures(unittest.TestCase):
+    def test_engine_json_uses_utf8_independent_of_windows_code_page(self):
+        spec = importlib.util.spec_from_file_location("bondengine_utf8_adapter", ROOT / "dashboard" / "server.py")
+        adapter = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(adapter)
+        engine = adapter.Engine(ENGINE, ROOT / "examples")
+        book = json.loads((ROOT / "examples" / "book.json").read_text(encoding="utf-8"))
+        book["book_id"] = "债券-é-😀"
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "book.json"
+            path.write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+            result = engine.run(["demand", "--book", str(path), "--sizes", "150"])
+        self.assertEqual(result["exit_code"], 0, result["diagnostics"])
+        self.assertEqual(result["result"]["book_id"], book["book_id"])
+
     def test_unavailable_or_timed_out_engine_returns_diagnostics(self):
         spec = importlib.util.spec_from_file_location("bondengine_adapter", ROOT / "dashboard" / "server.py")
         adapter = importlib.util.module_from_spec(spec)

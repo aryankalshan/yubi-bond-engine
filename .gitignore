@@ -2,4 +2,8 @@ build*/
 out/
 __pycache__/
 *.pyc
+.venv/
+.env
+.env.*
+!.env.example
 tests/oracle/failures/

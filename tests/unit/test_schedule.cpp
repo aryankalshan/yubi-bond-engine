@@ -47,6 +47,20 @@ TEST(calendar_coverage_is_enforced) {
   CHECK_DIAG(build_schedule(t, c), "CALENDAR_COVERAGE");
 }
 
+TEST(modified_roll_reverses_before_leaving_covered_month) {
+  Calendar c = weekends();
+  c.coverage_start = D("2026-01-01");
+  c.coverage_end = D("2026-01-31");
+  CHECK(c.adjust(D("2026-01-31"), Roll::ModifiedFollowing) == D("2026-01-30"));
+  CHECK_DIAG(c.adjust(D("2026-01-31"), Roll::Following), "CALENDAR_COVERAGE");
+  c.coverage_start = D("2026-02-01");
+  c.coverage_end = D("2026-02-28");
+  CHECK(c.adjust(D("2026-02-01"), Roll::ModifiedPreceding) == D("2026-02-02"));
+  CHECK_DIAG(c.adjust(D("2026-02-01"), Roll::Preceding), "CALENDAR_COVERAGE");
+  // Coverage must still be enforced when the original date itself is absent.
+  CHECK_DIAG(c.adjust(D("2026-01-31"), Roll::ModifiedFollowing), "CALENDAR_COVERAGE");
+}
+
 TEST(day_count_fixtures) {
   CHECK_NEAR(year_fraction(DayCount::Act360, D("2024-01-01"), D("2024-07-01")), 182.0 / 360, 1e-15);
   CHECK_NEAR(year_fraction(DayCount::Act365F, D("2024-01-01"), D("2024-07-01")), 182.0 / 365,

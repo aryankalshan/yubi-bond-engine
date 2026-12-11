@@ -9,6 +9,9 @@ Additional boundary probes and regression fixes are documented in
 [docs/EDGE_CASE_REVIEW.md](docs/EDGE_CASE_REVIEW.md) on `edge-case-hardening`.
 The prepared submission tag remains unchanged; this branch's fixes require review
 before selecting a replacement submission revision.
+The subsequent full review is recorded in
+[docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md), including fixes and current
+validation results for this branch.
 
 ## Run it
 
@@ -223,21 +226,31 @@ pip install -r tests/requirements.txt && ./scripts/verify.sh   # or: docker buil
 python3 scripts/benchmark.py                                  # demo, standard and stress workloads
 ```
 
+The benchmark runner supports Linux, macOS, and Windows. On Windows, pass the
+native executable with `--engine build/bondengine.exe`. Peak process RSS is
+reported as `null` when the operating system's `wait4` measurement is unavailable;
+wall time, output size, and engine phase timings are still recorded. CPU affinity
+is used where available, with a CPU-count fallback and a maximum of 256 workers.
+
 | Suite | What it shows | Features |
 |---|---|---|
 | `tests/unit/test_schedule.cpp` | dates, rolls, day counts, stubs, principal, ex-coupon dates | F1–F3 |
+| `tests/unit/test_boundaries.cpp` | supported year limits, extreme face values, strict UTF-8 | F1–F3, N4 |
 | `tests/unit/test_valuation.cpp` | hand fixtures, par, entitlement, monotonicity/convexity, round trips, risk by bumping | F3–F6, N2 |
 | `tests/unit/test_demand_portfolio.cpp` | ladder invariants, ties, zero-shock identity, worker counts, isolation | F7, F8, N1, N4 |
 | `tests/cli/test_cli.py` | diagnostics, partial batches, byte-identical reruns, input mutation fuzzing, the demo | F9, N1, N4 |
 | `tests/dashboard/` | adapter validation and pass-through; browser walkthrough of all three views | F9 |
 | `tests/oracle/test_oracle.py` | QuantLib 1.44: day counts, rolls, cash flows, curve/spread/yield prices, accrued, duration, convexity, shocks | N2 |
+| `tests/scripts/test_benchmark.py` | portable CPU selection, subprocess failures, memory units and unavailable measurements | N3 |
 
 Results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Feature-by-feature evidence is
 in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
 ### Container verification
 
-Verified on 11 December 2026 using Docker Desktop with Linux/amd64 containers:
+The following measurements describe the prepared submission revision, verified on
+11 December 2026 using Docker Desktop with Linux/amd64 containers. Current branch
+results are listed in [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md).
 
 - With the final dependency pins, a clean Git export built in a fresh isolated
   builder and completed the offline demo in **129.018 seconds**, including the

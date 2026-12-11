@@ -38,6 +38,13 @@ class Args {
     if (!v) return std::nullopt;
     return parse_number(*v, name);
   }
+  bool on_off(const std::string& name, bool fallback) const {
+    const auto v = get(name);
+    if (!v) return fallback;
+    if (*v != "on" && *v != "off")
+      throw Diag("USAGE", "--" + name + " must be on or off");
+    return *v == "on";
+  }
   long integer(const std::string& name, long fallback, long lo, long hi) const {
     const auto v = number(name);
     if (!v) return fallback;

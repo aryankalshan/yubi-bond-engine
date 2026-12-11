@@ -46,7 +46,8 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++-13 \
  && ./build/unit_tests \
  && BONDENGINE=/app/build/bondengine python3 -m unittest discover -s tests/cli \
  && BONDENGINE=/app/build/bondengine python3 -m unittest discover -s tests/oracle \
- && BONDENGINE=/app/build/bondengine python3 -m unittest discover -s tests/dashboard -p "test_*.py"
+ && BONDENGINE=/app/build/bondengine python3 -m unittest discover -s tests/dashboard -p "test_*.py" \
+ && python3 -m unittest discover -s tests/scripts
 
 FROM base AS cli
 WORKDIR /app

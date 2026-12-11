@@ -4,6 +4,8 @@ Checked on 11 December 2026. Fixes are isolated on `edge-case-hardening`.
 The original `submission-2023MT10693` tag and `main` were not changed by this review.
 The old handoff archive therefore does not include these fixes; review/integrate
 this branch before choosing an updated submission target.
+The later [full project review](PROJECT_REVIEW.md) adds further corrections and
+updates the test counts. Results below describe the initial edge-case pass.
 
 ## Findings and corrections
 

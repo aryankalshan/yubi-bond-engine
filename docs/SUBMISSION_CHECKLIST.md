@@ -4,6 +4,11 @@ Source: the supplied four-page official IIT Delhi/Yubi assignment brief, reviewe
 11 December 2026. This checklist does not submit the project, grant reviewer access,
 or declare the branch frozen.
 
+This checklist's SHA describes the original prepared snapshot. Later fixes on
+`edge-case-hardening` are documented in [PROJECT_REVIEW.md](PROJECT_REVIEW.md).
+Choose the intended revision and refresh the report/handoff before submitting;
+the original tag and ZIP do not contain the later corrections.
+
 ## Prepared repository
 
 - Candidate: **Aryan**.

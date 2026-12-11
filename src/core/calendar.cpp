@@ -42,12 +42,18 @@ Date Calendar::adjust(Date d, Roll roll) const {
   if (roll == Roll::Unadjusted) return d;
   const bool forward = roll == Roll::Following || roll == Roll::ModifiedFollowing;
   const int step = forward ? 1 : -1;
-  Date out = d;
-  while (!is_business_day(out)) out = out.plus_days(step);
   const bool modified = roll == Roll::ModifiedFollowing || roll == Roll::ModifiedPreceding;
-  if (modified && out.ymd().month != d.ymd().month) {
-    out = d;
-    while (!is_business_day(out)) out = out.plus_days(-step);
+  const int month = d.ymd().month;
+  Date out = d;
+  while (!is_business_day(out)) {
+    out = out.plus_days(step);
+    // The opposite direction is required as soon as the month changes. Do not
+    // consult coverage for a date whose business-day status cannot affect it.
+    if (modified && out.ymd().month != month) {
+      out = d;
+      while (!is_business_day(out)) out = out.plus_days(-step);
+      break;
+    }
   }
   return out;
 }

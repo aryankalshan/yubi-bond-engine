@@ -257,6 +257,46 @@ class Cli(unittest.TestCase):
             self.assertEqual((p.returncode, p.stdout), (1, ""))
             self.assertIn("INVALID_JSON", p.stderr)
 
+    def test_verification_helpers_validate_every_case_before_output(self):
+        valid = {"convention": "ACT/360", "start": "2026-01-01", "end": "2026-07-01"}
+        invalid = [None, {**valid, "eom": "false"}, {**valid, "frequency": 1e300},
+                   {**valid, "frequency": 1.5}, {**valid, "reference": "dates"},
+                   {**valid, "reference": ["2026-07-01", "2026-01-01"]},
+                   {**valid, "reference": ["2026-01-01", "2026-01-01"]},
+                   {**valid, "surprise": 1}]
+        for case in invalid:
+            p = run("daycount", "--input", self.write("dc.json", {"cases": [valid, case]}))
+            self.assertEqual((p.returncode, p.stdout), (1, ""), case)
+        for cases in (None, {}, "wrong", 42):
+            p = run("daycount", "--input", self.write("dc.json", {"cases": cases}))
+            self.assertEqual((p.returncode, p.stdout), (1, ""), cases)
+        for case in ({"date": "2026-01-01", "roll": "Following", "extra": 1},
+                     {"date": "2026-01-01", "roll": False}, {}):
+            p = run("adjust", "--calendars", EXAMPLES / "calendars.json", "--input",
+                    self.write("adjust.json", {"calendar": "WEEKENDS", "cases": [
+                        {"date": "2026-01-01", "roll": "Following"}, case]}))
+            self.assertEqual((p.returncode, p.stdout), (1, ""), case)
+
+    def test_on_off_options_reject_misspellings(self):
+        p = run("portfolio", "--timings", "onn")
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("--timings", p.stderr)
+        p = run("bench", "--dir", self.dir, "--reference", "offf")
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("--reference", p.stderr)
+
+    def test_modified_calendar_roll_at_coverage_boundary(self):
+        for start, end, date, roll, expected in (
+            ("2026-01-01", "2026-01-31", "2026-01-31", "ModifiedFollowing", "2026-01-30"),
+            ("2026-02-01", "2026-02-28", "2026-02-01", "ModifiedPreceding", "2026-02-02"),
+        ):
+            calendar = {"calendars": [{"id": "EDGE", "source": "regression fixture", "weekend": ["SAT", "SUN"],
+                                      "coverage_start": start, "coverage_end": end, "holidays": []}]}
+            p = run("adjust", "--calendars", self.write("calendar.json", calendar), "--input",
+                    self.write("adjust.json", {"calendar": "EDGE", "cases": [{"date": date, "roll": roll}]}))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(json.loads(p.stdout), {"dates": [expected]})
+
 
 if __name__ == "__main__":
     unittest.main()

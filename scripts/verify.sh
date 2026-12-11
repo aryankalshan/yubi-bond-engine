@@ -9,3 +9,4 @@ export BONDENGINE="$PWD/build/bondengine"
 python3 -m unittest discover -s tests/cli
 python3 -m unittest discover -s tests/oracle
 python3 -m unittest discover -s tests/dashboard -p "test_*.py"
+python3 -m unittest discover -s tests/scripts

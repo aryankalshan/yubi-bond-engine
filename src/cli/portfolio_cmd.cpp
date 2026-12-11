@@ -2,6 +2,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 #include <thread>
 
 #include "cli/args.hpp"
@@ -147,7 +148,7 @@ int cmd_portfolio(const std::vector<std::string>& argv, std::ostream& out, std::
   const std::string detail = args.get("detail").value_or("full");
   if (detail != "full" && detail != "totals")
     throw Diag("USAGE", "--detail must be full or totals");
-  const bool timings = args.get("timings").value_or("off") == "on";
+  const bool timings = args.on_off("timings", false);
 
   const CalendarSet calendars = load_calendars(args.require("calendars"));
   const std::vector<LoadedBond> bonds = load_bonds(args.require("bonds"), calendars);
@@ -332,30 +333,65 @@ int cmd_demand(const std::vector<std::string>& argv, std::ostream& out, std::ost
   return kExitOk;
 }
 
+namespace {
+
+void probe_object(const json::Value& v, const std::set<std::string>& keys) {
+  if (v.type != json::Value::Type::Object)
+    throw Diag("INVALID_TYPE", "expected an object");
+  for (const auto& [key, unused] : v.object) {
+    (void)unused;
+    if (!keys.count(key) && key != "description" && key != "notes")
+      throw Diag("UNKNOWN_FIELD", "unknown field '" + key + "'", key);
+  }
+}
+
+const json::Value* probe_field(const json::Value& v, const char* key,
+                               json::Value::Type type, bool required = true) {
+  const auto* field = v.find(key);
+  if (!field && required) throw Diag("MISSING_FIELD", "required field is missing", key);
+  if (field && field->type != type)
+    throw Diag("INVALID_TYPE", "unexpected field type", key);
+  return field;
+}
+
+}  // namespace
+
 int cmd_daycount(const std::vector<std::string>& argv, std::ostream& out, std::ostream&) {
   const Args args(argv, {"input"});
   const json::Value doc = json::parse_file(args.require("input"));
-  const json::Value* cases = doc.find("cases");
-  if (!cases) throw Diag("MISSING_FIELD", "expected a 'cases' array", "cases");
+  probe_object(doc, {"cases"});
+  const auto* cases = probe_field(doc, "cases", json::Value::Type::Array);
+  std::vector<double> fractions;
+  for (const json::Value& c : cases->array) {
+    probe_object(c, {"convention", "start", "end", "eom", "reference", "frequency"});
+    const auto* conv = probe_field(c, "convention", json::Value::Type::String);
+    const auto* start = probe_field(c, "start", json::Value::Type::String);
+    const auto* end = probe_field(c, "end", json::Value::Type::String);
+    const DayCount dc = parse_day_count(conv->string, "convention");
+    const auto* eom = probe_field(c, "eom", json::Value::Type::Bool, false);
+    std::vector<Date> grid;
+    if (const auto* ref = probe_field(c, "reference", json::Value::Type::Array, false)) {
+      for (const json::Value& d : ref->array) {
+        if (d.type != json::Value::Type::String)
+          throw Diag("INVALID_TYPE", "reference dates must be strings", "reference");
+        const Date date = Date::parse(d.string);
+        if (!grid.empty() && date <= grid.back())
+          throw Diag("INVALID_REFERENCE_PERIOD", "reference dates must strictly increase", "reference");
+        grid.push_back(date);
+      }
+    }
+    const auto* freq = probe_field(c, "frequency", json::Value::Type::Number, false);
+    if (freq && (freq->number < 1 || freq->number > std::numeric_limits<int>::max() ||
+                 freq->number != std::floor(freq->number)))
+      throw Diag("INVALID_FREQUENCY", "frequency must be a positive integer within int range", "frequency");
+    const ReferenceGrid rg{&grid, freq ? static_cast<int>(freq->number) : 0};
+    fractions.push_back(year_fraction(dc, Date::parse(start->string), Date::parse(end->string),
+                                      eom && eom->boolean, rg));
+  }
   json::Writer w(out, false);
   w.begin_object();
   w.key("fractions").begin_array();
-  for (const json::Value& c : cases->array) {
-    const json::Value* conv = c.find("convention");
-    const json::Value* start = c.find("start");
-    const json::Value* end = c.find("end");
-    if (!conv || !start || !end)
-      throw Diag("MISSING_FIELD", "each case needs convention, start and end", "cases");
-    const DayCount dc = parse_day_count(conv->string, "convention");
-    const json::Value* eom = c.find("eom");
-    std::vector<Date> grid;
-    if (const json::Value* ref = c.find("reference"))
-      for (const json::Value& d : ref->array) grid.push_back(Date::parse(d.string));
-    const json::Value* freq = c.find("frequency");
-    const ReferenceGrid rg{&grid, freq ? static_cast<int>(freq->number) : 0};
-    w.value(year_fraction(dc, Date::parse(start->string), Date::parse(end->string),
-                          eom && eom->boolean, rg));
-  }
+  for (const double fraction : fractions) w.value(fraction);
   w.end_array();
   w.end_object();
   return kExitOk;
@@ -365,20 +401,22 @@ int cmd_adjust(const std::vector<std::string>& argv, std::ostream& out, std::ost
   const Args args(argv, {"calendars", "input"});
   const CalendarSet calendars = load_calendars(args.require("calendars"));
   const json::Value doc = json::parse_file(args.require("input"));
-  const json::Value* cases = doc.find("cases");
-  const json::Value* name = doc.find("calendar");
-  if (!cases || !name) throw Diag("MISSING_FIELD", "expected 'calendar' and 'cases'");
+  probe_object(doc, {"calendar", "cases"});
+  const auto* cases = probe_field(doc, "cases", json::Value::Type::Array);
+  const auto* name = probe_field(doc, "calendar", json::Value::Type::String);
   const auto cal = calendars.find(name->string);
   if (cal == calendars.end()) throw Diag("MISSING_CALENDAR", "unknown calendar", "calendar");
+  std::vector<std::string> dates;
+  for (const json::Value& c : cases->array) {
+    probe_object(c, {"date", "roll"});
+    const auto* date = probe_field(c, "date", json::Value::Type::String);
+    const auto* roll = probe_field(c, "roll", json::Value::Type::String);
+    dates.push_back(cal->second.adjust(Date::parse(date->string), parse_roll(roll->string, "roll")).str());
+  }
   json::Writer w(out, false);
   w.begin_object();
   w.key("dates").begin_array();
-  for (const json::Value& c : cases->array) {
-    const json::Value* date = c.find("date");
-    const json::Value* roll = c.find("roll");
-    if (!date || !roll) throw Diag("MISSING_FIELD", "each case needs date and roll", "cases");
-    w.value(cal->second.adjust(Date::parse(date->string), parse_roll(roll->string, "roll")).str());
-  }
+  for (const auto& date : dates) w.value(date);
   w.end_array();
   w.end_object();
   return kExitOk;
