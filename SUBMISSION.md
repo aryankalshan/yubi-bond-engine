@@ -66,7 +66,7 @@ At 10k × 100 input parsing leads (full-detail output when requested); at 10k ×
 
 ## AI Assistance Audit Log
 
-**Tools:** Claude (Sonnet 5.5, agentic session) wrote the code, tests, sample data and documents from the project plan and implementation prompt. The plan records an earlier Gemini discussion. QuantLib 1.44 is the non-AI oracle.
+**Tools:** Claude (Sonnet 5.5, agentic session) wrote the code, tests, sample data and documents from the project plan and implementation prompt. The plan records an earlier Gemini discussion. Further AI assistance was used for local verification, container packaging, documentation, and repository publication. QuantLib 1.44 is the non-AI oracle.
 
 **Real AI-generated flaws:**
 
@@ -75,4 +75,32 @@ At 10k × 100 input parsing leads (full-detail output when requested); at 10k ×
 3. *Benchmark reference mode used the first curve for every bond.* Evidence: on the two-currency sample it disagreed by 8.57 per 100. Fix: per-position curve, plus a test.
 4. *Dashboard skip link changed the view*: its `#main` hash was routed as Bond Pricing. Evidence: browser check. Fix: non-route hashes ignored.
 
-**Candidate review:** `<describe what you personally checked and changed>`
+**Candidate review:**
+
+I used AI-assisted tooling to build and validate the application on Windows and in
+Linux containers. All 79 automated tests passed: 43 C++ unit tests, 16 CLI tests,
+12 independent QuantLib comparison tests, and 8 dashboard API tests. These checks
+covered financial conventions, price and yield round trips, scenario consistency,
+invalid inputs, partial failures, deterministic output across worker counts, and
+400 seeded input mutations.
+
+I checked the complete sample workflow and the dashboard's Bond Pricing, Portfolio
+Scenarios, and Auction Demand views through automated Chrome tests. The browser
+checks covered repricing, keyboard navigation, JSON downloads, error diagnostics,
+and layouts at desktop and mobile widths. I also verified that the CLI demo runs
+inside its Docker container with external networking disabled.
+
+For reproducible startup, I added a dashboard Docker target and Compose configuration
+so the full browser application builds and starts with `docker compose up --build`.
+I checked the container health check and ran the browser walkthrough against the
+actual container. I documented the component architecture, request flow, build
+targets, and run commands, and corrected outdated documentation about dashboard
+availability and container verification.
+
+I kept the implementation's limits explicit: the bundled calendars and market data
+are illustrative, some financial conventions intentionally differ from QuantLib,
+and deterministic output is claimed within one build and platform. The performance
+figures above are the recorded benchmark results; this verification pass did not
+repeat the full stress benchmark. The images were built and tested locally, and
+the repository contains everything needed to rebuild them; no prebuilt registry
+image is claimed.
