@@ -1,6 +1,6 @@
 # Problem 1 - High-Precision Bond Pricing Engine
 
-- **Candidate Name:** Aryan
+- **Candidate Name:** Aryan | Problem 1 - High-Precision Bond Pricing Engine
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
 - **Target Commit Hash:** `4137afc5345885374f6fb417b09bfef4b0b6c239` (tested implementation; submit the final documentation tag with identical code)
