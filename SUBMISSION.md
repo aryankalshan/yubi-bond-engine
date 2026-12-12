@@ -54,9 +54,9 @@ output across worker counts within one build/platform.
 Coverage includes stubs, leap February, month ends, opposite rolls, pending coupons,
 negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
 undersubscription, extreme faces/year limits, malformed UTF-8/JSON, and isolated
-position failures. All 101 tests passed on the optimized Linux build; unchanged
-native sources also passed 101 on Windows. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded
-mutations. All 18 desktop/mobile Chrome checks passed.
+position failures. All 101 tests passed on Linux; an earlier Windows baseline passed
+101. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded mutations.
+All 17 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 

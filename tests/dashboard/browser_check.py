@@ -137,7 +137,6 @@ def main():
             expect(warning).to_be_hidden()
             expect(page.locator("#quote-value")).to_have_value("101.25")
             page.locator("#reprice").focus()
-            ok("stored and entered price dates warn before/after repricing; yield and curve-only assumptions remain available")
 
             # ---- changing the bond runs the engine -----------------------------------------
             before = runs()
@@ -165,11 +164,22 @@ def main():
             assert runs() == before + 1
             y100 = kpis.nth(3).inner_text()
             page.locator("label[for=qt-yield]").click()
+            hint = page.locator("#yield-unit-hint")
+            page.locator("#quote-value").fill("0.075")
+            expect(hint).to_have_text("You entered 0.075%. Did you mean 7.5%?")
+            page.locator("#reprice").click()
+            expect(kpis.nth(3)).to_have_text("0.0750%")
+            page.locator("#quote-value").fill("-0.075")
+            expect(hint).to_have_text("You entered -0.075%. Did you mean -7.5%?")
+            for value in ("0", "0.5", "abc"):
+                page.locator("#quote-value").fill(value)
+                expect(hint).to_be_hidden()
             page.locator("#quote-value").fill("7.5")
+            expect(hint).to_be_hidden()
             page.locator("#reprice").click()
             expect(kpis.nth(3)).to_have_text("7.5000%")
             assert y100 != "7.5000%"
-            ok("editing the quote marks results stale; Reprice/Enter reprices (clean 100, then yield 7.5%)")
+            ok("stored/entered price dates warn; percent-yield nudges do not change input; Reprice/Enter reprices clean 100 and yield 7.5%")
 
             # ---- download ------------------------------------------------------------------
             with page.expect_download() as d:

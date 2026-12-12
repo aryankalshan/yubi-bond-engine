@@ -82,10 +82,11 @@
             <div class="field field-quote">
               <label for="quote-value" id="quote-label">Quote value</label>
               <div class="input-unit">
-                <input id="quote-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="quote-unit quote-source">
+                <input id="quote-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="quote-unit quote-source yield-unit-hint">
                 <span class="unit" id="quote-unit">per 100</span>
               </div>
               <span class="hint" id="quote-source"></span>
+              <span class="hint" id="yield-unit-hint" hidden role="status" aria-live="polite"></span>
             </div>
             <div class="field field-action">
               <button type="submit" class="btn btn-primary" id="reprice">Reprice</button>

@@ -412,6 +412,20 @@ function updateQuoteUnit() {
   $("quote-label").textContent = t === "yield" ? "Yield to maturity" : t === "none" ? "Quote value (not used)" : `${t === "clean" ? "Clean" : "Dirty"} price`;
   input.disabled = t === "none";
   updateQuoteDateWarning();
+  updateYieldHint();
+}
+
+function updateYieldHint() {
+  const hint = $("yield-unit-hint");
+  let value = 0;
+  try {
+    if (quoteType() === "yield") value = parseNumber("quote-value", "Yield");
+  } catch { /* Validation is handled on Reprice; a hint must not block editing. */ }
+  const show = Math.abs(value) > 0 && Math.abs(value) < 0.5;
+  hint.hidden = !show;
+  hint.textContent = show
+    ? `You entered ${String(value)}%. Did you mean ${String(Number((value * 100).toPrecision(12)))}%?`
+    : "";
 }
 
 function updateQuoteDateWarning() {
@@ -428,6 +442,7 @@ function rememberEnteredQuote() {
   state.priceQuoteContext = { settlement: $("settlement").value, source: "entered" };
   $("quote-source").textContent = `Your quote for ${fmtDate($("settlement").value)}`;
   updateQuoteDateWarning();
+  updateYieldHint();
 }
 
 function buildPricing() {
