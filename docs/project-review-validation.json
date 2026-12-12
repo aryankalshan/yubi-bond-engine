@@ -1,5 +1,6 @@
 {
   "date": "2026-12-11",
+  "record_scope": "Historical review evidence. The preparation refresh on 2026-12-12 selects c7ff896e8062ee9eadb59aaa159458410e8031db; repository_state_at_review below describes the earlier review-time references.",
   "branch": "edge-case-hardening",
   "review_base_commit": "468fd8fa86ace4b114de339a65b206abbc3d5cbd",
   "source_fingerprint": {
@@ -13,7 +14,7 @@
     "roll": "2023MT10693",
     "problem": 1
   },
-  "repository": {
+  "repository_state_at_review": {
     "url": "https://github.com/aryankalshan/yubi-bond-engine",
     "private": true,
     "main_unchanged": "6b8a294bfc7420aef31bbeb888897d9551dc4c4f",

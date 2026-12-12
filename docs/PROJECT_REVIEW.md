@@ -1,9 +1,11 @@
 # Full project review
 
 Reviewed on 11 December 2026 on `edge-case-hardening`, following the first
-[edge-case pass](EDGE_CASE_REVIEW.md). This is a review of the working branch;
-the existing submission tag, `main`, and handoff ZIP still identify the older
-prepared revision and do not contain these changes.
+[edge-case pass](EDGE_CASE_REVIEW.md). At the candidate's request, the reviewed
+implementation `c7ff896e8062ee9eadb59aaa159458410e8031db` is now integrated into
+`main` and selected by the prepared submission tag and refreshed handoff.
+The preparation refresh was completed on 12 December 2026; the validation runs
+below were performed on 11 December.
 
 ## Findings corrected
 
@@ -53,18 +55,21 @@ target. QuantLib remains a test dependency; no runtime libraries were added.
 ## Assignment and submission state
 
 Candidate details remain **Aryan, IIT Delhi, 2023MT10693**, Problem 1. The private
-repository is `aryankalshan/yubi-bond-engine`. `SUBMISSION.md` remains within the
-800-word limit, retains the required eight sections and AI-use audit, and refers
-to the original prepared implementation. Its historical target and benchmarks
-must not be read as evidence for this newer branch.
+repository is `aryankalshan/yubi-bond-engine`. The refreshed `SUBMISSION.md` remains
+within the 800-word limit, retains the required eight sections and AI-use audit,
+and identifies the reviewed implementation. Historical stress/cold-build results
+remain labeled separately from current test and cached-build results.
 
-No submission was sent and no reviewers were added. The saved references remain:
+No submission was sent and no reviewers were added. The prepared selection is:
 
-- `main`: `6b8a294bfc7420aef31bbeb888897d9551dc4c4f`
-- `submission-2023MT10693`: `5a939e6c9e528480485cb09d3b210ea8c508b9ed`
+- Tested implementation/tag: `c7ff896e8062ee9eadb59aaa159458410e8031db`.
+- `main`: the same implementation plus the final documentation-only refresh.
+- Handoff: refreshed report, source ZIP, validation records, checksums and draft
+  submission message, with exact code/documentation SHAs in its manifest.
 
-Before submitting this branch, choose the updated target revision, update the
-short report and handoff to match it, and grant the assigned reviewers access.
+The original tag object is retained locally as an archive reference. The earlier
+handoff ZIP is preserved locally under `out/handoff-archive-5a939e6/`.
+Before submitting, grant the assigned reviewers access and send the prepared details.
 The actual calendar date of the assignment cutoff and reviewer usernames have
 not been provided. A frozen submission reference must not be moved after the
 cutoff. No AI co-author or contributor identity is added to the review commit;
@@ -76,6 +81,6 @@ The original cold-build timing and stress-performance figures remain historical
 measurements. This review does not claim a new cold-download guarantee or a new
 stress-performance baseline. Pinned packages can still download slowly, as noted
 in the first edge-case review. macOS benchmark behavior is tested with simulated
-OS resource units, not a physical macOS run. The original prepared handoff was
-not regenerated, and a previously running local server may still use its earlier
-binary. The tests cover the documented contracts, not every possible input.
+OS resource units, not a physical macOS run. A previously running local server
+may still use its earlier binary. The tests cover the documented contracts,
+not every possible input.

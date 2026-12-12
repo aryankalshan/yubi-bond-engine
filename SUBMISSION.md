@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `5a939e6c9e528480485cb09d3b210ea8c508b9ed` (verified implementation; recorded by this documentation-only follow-up)
+- **Target Commit Hash:** `c7ff896e8062ee9eadb59aaa159458410e8031db` (reviewed implementation; main adds this documentation-only refresh)
 
 ## 1. Problem Definition
 
@@ -53,9 +53,10 @@ output across worker counts within one build/platform.
 
 Coverage includes stubs, leap February, month ends, opposite rolls, pending coupons,
 negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
-undersubscription, and isolated position failures. All 79 unit/CLI/oracle/API tests
-passed on Windows and Linux containers; CLI tests include 400 seeded mutations.
-Desktop/mobile Chrome checks cover all three views, keyboard paths, and downloads.
+undersubscription, extreme faces/year limits, malformed UTF-8/JSON, and isolated
+position failures. All 101 unit/CLI/oracle/API/benchmark-runner tests passed on
+Windows and Linux. Sanitizers passed 51 unit and 20 CLI tests, including 400 seeded
+mutations. All 17 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
@@ -73,8 +74,10 @@ not a fresh stress-benchmark run.
 Matching QuantLib cases agree within 1e-8 price tolerance. Dependencies are frozen
 by base digest, archive snapshot, exact versions, and wheel hashes. Container timing
 and baseline assumptions are in docs/BENCHMARKS.md.
-Clean-export build plus offline demo took 129.0 seconds with an empty builder cache,
-including the base download, on an i5-1335U host with 12 Docker CPUs and 3.67 GiB RAM.
+The earlier pinned snapshot's clean-export build plus offline demo took 129.0 seconds
+with an empty builder cache, including the base download, on an i5-1335U host with
+12 Docker CPUs and 3.67 GiB RAM. The reviewed code's cached-dependency build and demo
+took 23.5 seconds; no new cold-download guarantee is claimed.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -89,7 +92,7 @@ instruments are outside scope.
 
 Tools: Claude Sonnet 5.5 and Opus 5.5 for implementation/documentation; earlier Gemini
 planning (model unrecorded); OpenAI Codex (GPT-6) for verification, containers,
-dependency locking, documentation, and GitHub preparation. QuantLib 1.44 is the
+dependency locking, edge-case corrections, documentation, and GitHub preparation. QuantLib 1.44 is the
 independent non-AI reference.
 
 AI-generated workloads allowed issue dates after settlement. The demo exposed

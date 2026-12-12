@@ -4,10 +4,9 @@ Source: the supplied four-page official IIT Delhi/Yubi assignment brief, reviewe
 11 December 2026. This checklist does not submit the project, grant reviewer access,
 or declare the branch frozen.
 
-This checklist's SHA describes the original prepared snapshot. Later fixes on
-`edge-case-hardening` are documented in [PROJECT_REVIEW.md](PROJECT_REVIEW.md).
-Choose the intended revision and refresh the report/handoff before submitting;
-the original tag and ZIP do not contain the later corrections.
+The reviewed fixes from `edge-case-hardening` are now integrated into `main`.
+The prepared tag and refreshed handoff select the implementation below.
+[PROJECT_REVIEW.md](PROJECT_REVIEW.md) records the verification evidence.
 
 ## Prepared repository
 
@@ -16,7 +15,8 @@ the original tag and ZIP do not contain the later corrections.
 - Roll number: **2023MT10693**.
 - Problem: **1 - High-Precision Bond Pricing Engine**.
 - Repository: https://github.com/aryankalshan/yubi-bond-engine.
-- Prepared, tested implementation: `5a939e6c9e528480485cb09d3b210ea8c508b9ed`.
+- Prepared, tested implementation: `c7ff896e8062ee9eadb59aaa159458410e8031db`.
+- Prepared tag: `submission-2023MT10693`.
 - This revision has not been submitted or formally frozen. A documentation-only
   follow-up records its SHA; it does not change the tested code or build inputs.
 - `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, and `tests/` are present.
@@ -25,6 +25,9 @@ the original tag and ZIP do not contain the later corrections.
 - Financial benchmark data and environment assumptions are in `docs/BENCHMARKS.md`.
 - Dependency locks and their verification model are documented in `docker/README.md`.
 - Automated tests cover invariants, edge cases, partial failures, and input mutations.
+- All 101 tests passed on Windows and Linux, plus 17 browser checks. Sanitizers
+  passed 51 unit and 20 CLI tests. The new handoff includes both validation records;
+  its manifest identifies the exact code and documentation commits.
 
 Evaluation command (builds and runs the sample data, then exits):
 
@@ -44,10 +47,12 @@ docker compose up --build
    **Sunday, 5:00 PM IST**, but does not provide a calendar date.
 2. Obtain the designated GitHub reviewer usernames and grant them repository access,
    or deliberately choose a public repository. The current repository is private.
-3. Review the prepared implementation SHA above. The report records that exact code
-   revision in a documentation-only follow-up because a commit cannot contain its
-   own hash. If you change implementation/build inputs again, retest and select a
-   new target. Ensure the exact SHA you send is the intended evaluation checkout.
+3. Use the prepared implementation SHA above as the evaluation checkout and the
+   refreshed report from `main` or the handoff. The final report is a separate
+   documentation-only follow-up because a commit cannot contain its own hash.
+   The handoff source ZIP includes that final report and byte-identical code/build
+   inputs. If you change implementation/build inputs again, retest and select a
+   new target.
 4. Send the coordinator the candidate name, roll number, problem identifier/title,
    accessible repository URL, and exact frozen SHA before the cutoff.
 5. Do not push further commits to the submitted branch after the cutoff. No formal

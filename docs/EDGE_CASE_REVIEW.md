@@ -1,9 +1,9 @@
 # Edge-case review
 
-Checked on 11 December 2026. Fixes are isolated on `edge-case-hardening`.
-The original `submission-2023MT10693` tag and `main` were not changed by this review.
-The old handoff archive therefore does not include these fixes; review/integrate
-this branch before choosing an updated submission target.
+Checked on 11 December 2026, initially on `edge-case-hardening`. That initial pass
+left the original submission references unchanged. After the full review, the
+candidate requested integration: `main`, the prepared tag and refreshed handoff
+now use reviewed implementation `c7ff896e8062ee9eadb59aaa159458410e8031db`.
 The later [full project review](PROJECT_REVIEW.md) adds further corrections and
 updates the test counts. Results below describe the initial edge-case pass.
 

@@ -5,13 +5,14 @@ It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
-Additional boundary probes and regression fixes are documented in
-[docs/EDGE_CASE_REVIEW.md](docs/EDGE_CASE_REVIEW.md) on `edge-case-hardening`.
-The prepared submission tag remains unchanged; this branch's fixes require review
-before selecting a replacement submission revision.
-The subsequent full review is recorded in
-[docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md), including fixes and current
-validation results for this branch.
+The reviewed implementation is now prepared on `main`. The tag
+`submission-2023MT10693` selects tested code commit
+`c7ff896e8062ee9eadb59aaa159458410e8031db`; `main` adds the refreshed submission
+report and handoff instructions without changing implementation or build inputs.
+The [edge-case review](docs/EDGE_CASE_REVIEW.md) and
+[full project review](docs/PROJECT_REVIEW.md) record the fixes and the 101 tests
+passed on Windows and Linux. The final report is [SUBMISSION.md](SUBMISSION.md).
+No assignment submission has been sent.
 
 ## Run it
 
