@@ -6,7 +6,7 @@ or declare the branch frozen.
 
 The reviewed fixes from `edge-case-hardening` are now integrated into `main`.
 The prepared tag and refreshed handoff select the implementation below.
-[PATCH_REVIEW.md](PATCH_REVIEW.md) records the latest corrections and verification.
+[STARTUP_REVIEW.md](STARTUP_REVIEW.md) records the latest startup correction and verification.
 
 ## Prepared repository
 
@@ -15,7 +15,7 @@ The prepared tag and refreshed handoff select the implementation below.
 - Roll number: **2023MT10693**.
 - Problem: **1 - High-Precision Bond Pricing Engine**.
 - Repository: https://github.com/aryankalshan/yubi-bond-engine.
-- Tested implementation: `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`.
+- Tested implementation: `ee25dd2978f091e03858d726e41325bc52e895d6`.
 - Prepared tag: `submission-2023MT10693`, pointing to the final documentation
   commit on `main`. Use the tag's resolved SHA from the handoff manifest for
   submission; its implementation/build inputs are identical to the tested SHA.
@@ -28,8 +28,11 @@ The prepared tag and refreshed handoff select the implementation below.
 - Dependency locks and their verification model are documented in `docker/README.md`.
 - Automated tests cover invariants, edge cases, partial failures, and input mutations.
 - All 101 tests passed on Windows and Linux, plus 17 browser checks. Sanitizers
-  passed 51 unit and 20 CLI tests. The new handoff includes both validation records;
+  passed 51 unit and 20 CLI tests. The handoff includes current and historical validation records;
   its manifest identifies the exact code and documentation commits.
+- The committed optimized implementation built and ran all samples in 134.6 seconds
+  from an empty builder, including base/package downloads. Docker/BuildKit setup
+  is excluded; network and hardware affect timings.
 
 Evaluation command (builds and runs the sample data, then exits):
 

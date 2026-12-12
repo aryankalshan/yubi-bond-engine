@@ -3,6 +3,8 @@
 Reviewed on 12 December 2026 against `b621015`, using the supplied
 `yubi-fixes-before-submission.patch` and `CHANGES_BEFORE_SUBMISSION.md` as proposals.
 Their reported results were not substituted for local verification.
+This records the input-fix snapshot. The later [startup review](STARTUP_REVIEW.md)
+identifies the current prepared implementation and container timing.
 
 ## Decisions
 
@@ -19,8 +21,8 @@ Their reported results were not substituted for local verification.
 
 ## Validation
 
-Tested implementation: `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`. The final
-prepared tag selects the documentation-only successor on `main`, including this
+Tested implementation for this review: `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`. At this step the
+prepared tag selected its documentation-only successor on `main`, including this
 review and the refreshed `SUBMISSION.md`. Its resolved SHA is the submission SHA
 and appears in the handoff manifest and draft message.
 

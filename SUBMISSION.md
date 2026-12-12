@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098` (tested implementation; submit the final documentation tag with identical code)
+- **Target Commit Hash:** `ee25dd2978f091e03858d726e41325bc52e895d6` (tested implementation; submit the final documentation tag with identical code)
 
 ## 1. Problem Definition
 
@@ -54,8 +54,8 @@ output across worker counts within one build/platform.
 Coverage includes stubs, leap February, month ends, opposite rolls, pending coupons,
 negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
 undersubscription, extreme faces/year limits, malformed UTF-8/JSON, and isolated
-position failures. All 101 unit/CLI/oracle/API/benchmark-runner tests passed on
-Windows and Linux. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded
+position failures. All 101 tests passed on the optimized Linux build; unchanged
+native sources also passed 101 on Windows. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded
 mutations. All 17 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
@@ -72,12 +72,13 @@ not a fresh stress-benchmark run.
 | Stress end-to-end, 2 workers | 1.39 s; 395 MiB peak |
 
 Matching QuantLib cases agree within 1e-8 price tolerance. Dependencies are frozen
-by base digest, archive snapshot, exact versions, and wheel hashes. Container timing
-and baseline assumptions are in docs/BENCHMARKS.md.
-The earlier pinned snapshot's clean-export build plus offline demo took 129.0 seconds
-with an empty builder cache, including the base download, on an i5-1335U host with
-12 Docker CPUs and 3.67 GiB RAM. The previous review's cached-dependency build and demo
-took 23.5 seconds; no new cold-download guarantee is claimed.
+by base digest, archive snapshot, exact versions, and wheel hashes.
+Cold Docker build plus offline samples took 134.6 seconds from clean committed
+sources and an empty builder, including base/package downloads and image import;
+Docker/builder startup is excluded. Host: i5-1335U, 12 Docker CPUs, 3.67 GiB RAM.
+The Linux/amd64 build groups sources, keeps the financial core at O2, and uses O1
+for CLI/reporting. Timings depend on network and hardware; records are in
+docs/startup-validation.json and docs/BENCHMARKS.md.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -104,6 +105,5 @@ An external AI-assisted review found comma stripping turned `101,25` into 10125.
 Grouping validation and browser regressions now reject ambiguous decimals; BOM
 handling and build-script ordering were also corrected and tested.
 
-I used AI-assisted tooling to review test results, verify offline execution, exercise
-the dashboard, and document limitations rather than claim unsupported products or
-unmeasured scalability.
+I reviewed the implementation, test outputs, pricing traces, and limitations with
+AI-assisted tooling.

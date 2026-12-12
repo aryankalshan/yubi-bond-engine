@@ -4,7 +4,8 @@ Checked on 11 December 2026, initially on `edge-case-hardening`. That initial pa
 left the original submission references unchanged. After the full review, the
 candidate requested integration: `main`, the prepared tag and refreshed handoff
 first used reviewed implementation `c7ff896e8062ee9eadb59aaa159458410e8031db`.
-The later [patch review](PATCH_REVIEW.md) describes the current prepared snapshot.
+The later [patch review](PATCH_REVIEW.md) records input corrections; the
+[startup review](STARTUP_REVIEW.md) describes the current prepared snapshot.
 The later [full project review](PROJECT_REVIEW.md) adds further corrections and
 updates the test counts. Results below describe the initial edge-case pass.
 

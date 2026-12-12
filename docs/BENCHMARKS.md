@@ -110,3 +110,19 @@ of Docker and the builder itself. Docker had 12 CPUs and 3,941,216,256 bytes of
 memory available. These are measured results on this host, not a universal network
 or hardware guarantee. Raw records and test summaries are in
 [container-validation.json](container-validation.json).
+
+### Optimized cold-start validation, 12 December 2026
+
+The prior final snapshot took 234.966 seconds in a later empty-cache readiness run.
+Dependency scheduling and compilation were then optimized without changing pricing
+algorithms or tolerances. The committed optimized source completed the exact Compose
+evaluation in **134.616 seconds** from a clean Git export and a fresh isolated builder,
+including base/package downloads, compilation, image import and all sample workflows.
+Docker and builder startup were excluded. A preceding prototype measured 136.864 seconds.
+
+The packaged financial core retains `-O2`; CLI/reporting uses `-O1`. Ninja uses six
+compile workers; SHA-256-verified package archives download concurrently, largest
+first. The machine still exposed 12 Docker CPUs and 3,941,216,256 bytes of memory.
+These single observations are not a universal network/hardware guarantee and do not
+replace the historical financial throughput baseline above. See
+[STARTUP_REVIEW.md](STARTUP_REVIEW.md) and [startup-validation.json](startup-validation.json).

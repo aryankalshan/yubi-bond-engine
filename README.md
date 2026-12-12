@@ -7,8 +7,9 @@ and what buyers have bid at each price level.
 
 The tag `submission-2023MT10693` selects the final prepared commit on `main`,
 including the refreshed report. Its code and build inputs are identical to tested
-implementation `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`, which the report cites.
-The [latest patch review](docs/PATCH_REVIEW.md) records corrections and validation;
+implementation `ee25dd2978f091e03858d726e41325bc52e895d6`, which the report cites.
+The [startup review](docs/STARTUP_REVIEW.md) records the optimized cold-build timing;
+the [patch review](docs/PATCH_REVIEW.md) records the preceding input corrections;
 the [edge-case review](docs/EDGE_CASE_REVIEW.md) and
 [full project review](docs/PROJECT_REVIEW.md) preserve earlier evidence.
 All 101 tests passed on Windows and Linux. The final report is [SUBMISSION.md](SUBMISSION.md).
@@ -23,6 +24,14 @@ From the repository root, with Docker running:
 ```sh
 docker compose --profile evaluation run --build --rm evaluation
 ```
+
+The committed optimized version completed this command in **134.6 seconds** with
+a fresh empty builder, including image/package downloads, compilation, image import
+and all sample workflows. Docker/BuildKit setup is excluded. See
+[the timing record](docs/startup-validation.json) for conditions; download speed and
+host load still affect timings. Containers target Linux/amd64; Compose selects the
+platform automatically. The financial core retains `-O2` and strict floating-point
+settings; the smaller CLI/reporting optimization pass uses `-O1`.
 
 This builds the CLI image, runs every sample workflow end to end with runtime
 networking disabled, and exits successfully only when all sample checks pass.
@@ -251,7 +260,7 @@ in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
 The following measurements describe the prepared submission revision, verified on
 11 December 2026 using Docker Desktop with Linux/amd64 containers. Current branch
-results are listed in [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md).
+results are listed in [docs/STARTUP_REVIEW.md](docs/STARTUP_REVIEW.md).
 
 - With the final dependency pins, a clean Git export built in a fresh isolated
   builder and completed the offline demo in **129.018 seconds**, including the

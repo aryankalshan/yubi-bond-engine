@@ -4,7 +4,8 @@ Reviewed on 11 December 2026 on `edge-case-hardening`, following the first
 [edge-case pass](EDGE_CASE_REVIEW.md). At the candidate's request, the reviewed
 implementation `c7ff896e8062ee9eadb59aaa159458410e8031db` was first integrated into
 `main` and selected by the prepared tag. The later [patch review](PATCH_REVIEW.md)
-records the current implementation and final tag/report alignment.
+records the subsequent input corrections. The [startup review](STARTUP_REVIEW.md)
+identifies the current implementation and final tag/report alignment.
 The preparation refresh was completed on 12 December 2026; the validation runs
 below were performed on 11 December.
 
@@ -71,7 +72,7 @@ No submission was sent and no reviewers were added. The previous prepared select
 The original tag object is retained locally as an archive reference. The earlier
 handoff ZIP is preserved locally under `out/handoff-archive-5a939e6/`.
 The current public repository provides read access; use the latest handoff and
-resolved final tag described in [PATCH_REVIEW.md](PATCH_REVIEW.md) when submitting.
+resolved final tag described in [STARTUP_REVIEW.md](STARTUP_REVIEW.md) when submitting.
 The actual calendar date of the assignment cutoff and reviewer usernames have
 not been provided. A frozen submission reference must not be moved after the
 cutoff. No AI co-author or contributor identity is added to the review commit;
