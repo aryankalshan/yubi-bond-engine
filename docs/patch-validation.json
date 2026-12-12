@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-12",
+  "reviewed_base": "b6210155f1d1e984f422f83fae5a6c56eb812d17",
+  "tested_implementation": "b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098",
+  "source_fingerprint": {
+    "files": 63,
+    "algorithm": "SHA256(sorted path + NUL + SHA256(file bytes; text normalized to LF) + newline)",
+    "sha256": "5d2f87721f26e6694a49abe4c5a638610867dcfb7d599fef4f05f83c2374b179"
+  },
+  "candidate": {
+    "name": "Aryan",
+    "roll": "2023MT10693",
+    "name_confirmed_unchanged": true
+  },
+  "repository_visibility_verified": "public",
+  "submission_sent": false,
+  "attribution": "file changes applied without imported AI co-author/session trailers",
+  "counts": {
+    "unit": 51,
+    "cli": 20,
+    "quantlib": 12,
+    "adapter": 14,
+    "benchmark_runner": 4,
+    "total_per_platform": 101
+  },
+  "linux": {
+    "platform": "linux/amd64",
+    "compiler": "GCC 13.3.0",
+    "python": "3.12.3",
+    "quantlib": "1.44",
+    "passed": 101,
+    "evidence": {
+      "local_path": "out/submission-fixes-linux-verify.log",
+      "sha256_utf8_lf": "38e4ad6ca5e13dba1eb436bca5dd94a02c060c164503a1cc68803d24ca82f4c5"
+    }
+  },
+  "windows": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "compiler": "GCC 16.1.0",
+    "python": "3.13.15",
+    "quantlib": "1.44",
+    "passed": 101,
+    "unit": {
+      "local_path": "out/submission-fixes-native-unit.log",
+      "sha256_utf8_lf": "6ea8e3e62c414292f02d285182d22adf0f375ff9e3ab9e875409a61f2ed5e084"
+    },
+    "cli": {
+      "local_path": "out/submission-fixes-native-cli.log",
+      "sha256_utf8_lf": "e2337452c825655f4c1568993c1e36280aaf143b69dfd59e39dc2634d223669a"
+    },
+    "oracle": {
+      "local_path": "out/submission-fixes-native-oracle.log",
+      "sha256_utf8_lf": "5f13a173a56bab4c64875630fa1259e0de85b7a721412372fa08bd6d4121f161"
+    },
+    "adapter": {
+      "local_path": "out/submission-fixes-native-api.log",
+      "sha256_utf8_lf": "a2789e0f5ed23daa2bf3f5f4a8ececa14d0ef4fd710b6b72f999899fb87fa49c"
+    },
+    "benchmark_runner": {
+      "local_path": "out/submission-fixes-native-scripts.log",
+      "sha256_utf8_lf": "9118a59437a926dfb00d632b466a5b24e87aa47d21d5cf67c4bdca00d9b94caf"
+    }
+  },
+  "browser": {
+    "checks_passed": 17,
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "console_errors": 0,
+    "regressions": [
+      "reject comma decimals and malformed grouping before engine execution",
+      "reject internal whitespace/underscores",
+      "accept Western/Indian grouping and grouped decimals with exact requested sizes"
+    ],
+    "evidence": {
+      "local_path": "out/submission-fixes-browser.log",
+      "sha256_utf8_lf": "92c7e6d41d3900b6898a29ca56cd803013ab01ee31b0ea40748e0b6a2e538690"
+    }
+  },
+  "encoding_cases": [
+    "UTF-8 with BOM has unchanged CLI results",
+    "UTF-16/32 LE/BE with and without BOM rejected with INVALID_ENCODING",
+    "adapter bond selector/market/quotes read BOM files",
+    "real pricing uses BOM-prefixed calendars/bonds/market files"
+  ],
+  "script_order": {
+    "sequences": [
+      "fresh verify -> evaluate -> dashboard --help -> verify"
+    ],
+    "generator": "Ninja",
+    "compiler_environment": "CXX=g++-13",
+    "evidence": {
+      "local_path": "out/submission-fixes-script-orders.log",
+      "sha256_utf8_lf": "3167727dc7c454db365a4cff84ea338cd1ae1a17af140cdb6ecce42c36a55769"
+    }
+  },
+  "sanitizers": {
+    "address": true,
+    "undefined_behavior": true,
+    "unit": 51,
+    "cli": 20,
+    "mutations": 1000,
+    "seed": 20261215,
+    "reported_errors": 0,
+    "evidence": {
+      "local_path": "out/submission-fixes-sanitizer.log",
+      "sha256_utf8_lf": "7920bc96c72400adae9687e7d75f6a0fc178b899a7dc3107a8eefbafb068c765"
+    }
+  },
+  "limits": [
+    "No new cold-download or stress-performance benchmark",
+    "Existing Makefiles/macOS script caches not physically tested here",
+    "Supplied review run claims retained as external claims rather than copied into local results",
+    "No author-email history rewrite"
+  ]
+}

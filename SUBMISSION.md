@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `c7ff896e8062ee9eadb59aaa159458410e8031db` (reviewed implementation; main adds this documentation-only refresh)
+- **Target Commit Hash:** `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098` (tested implementation; submit the final documentation tag with identical code)
 
 ## 1. Problem Definition
 
@@ -55,7 +55,7 @@ Coverage includes stubs, leap February, month ends, opposite rolls, pending coup
 negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
 undersubscription, extreme faces/year limits, malformed UTF-8/JSON, and isolated
 position failures. All 101 unit/CLI/oracle/API/benchmark-runner tests passed on
-Windows and Linux. Sanitizers passed 51 unit and 20 CLI tests, including 400 seeded
+Windows and Linux. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded
 mutations. All 17 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
@@ -76,7 +76,7 @@ by base digest, archive snapshot, exact versions, and wheel hashes. Container ti
 and baseline assumptions are in docs/BENCHMARKS.md.
 The earlier pinned snapshot's clean-export build plus offline demo took 129.0 seconds
 with an empty builder cache, including the base download, on an i5-1335U host with
-12 Docker CPUs and 3.67 GiB RAM. The reviewed code's cached-dependency build and demo
+12 Docker CPUs and 3.67 GiB RAM. The previous review's cached-dependency build and demo
 took 23.5 seconds; no new cold-download guarantee is claimed.
 
 ## 7. Trade-Off Analysis & Scalability Limits
@@ -99,6 +99,10 @@ AI-generated workloads allowed issue dates after settlement. The demo exposed
 `SETTLEMENT_BEFORE_ISSUE`; requiring at least one month's bond age fixed generation.
 A benchmark reference reused one curve across currencies; selecting per-position
 curves and adding a regression test fixed the discrepancy.
+
+An external AI-assisted review found comma stripping turned `101,25` into 10125.
+Grouping validation and browser regressions now reject ambiguous decimals; BOM
+handling and build-script ordering were also corrected and tested.
 
 I used AI-assisted tooling to review test results, verify offline execution, exercise
 the dashboard, and document limitations rather than claim unsupported products or

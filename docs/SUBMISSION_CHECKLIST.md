@@ -6,7 +6,7 @@ or declare the branch frozen.
 
 The reviewed fixes from `edge-case-hardening` are now integrated into `main`.
 The prepared tag and refreshed handoff select the implementation below.
-[PROJECT_REVIEW.md](PROJECT_REVIEW.md) records the verification evidence.
+[PATCH_REVIEW.md](PATCH_REVIEW.md) records the latest corrections and verification.
 
 ## Prepared repository
 
@@ -15,8 +15,10 @@ The prepared tag and refreshed handoff select the implementation below.
 - Roll number: **2023MT10693**.
 - Problem: **1 - High-Precision Bond Pricing Engine**.
 - Repository: https://github.com/aryankalshan/yubi-bond-engine.
-- Prepared, tested implementation: `c7ff896e8062ee9eadb59aaa159458410e8031db`.
-- Prepared tag: `submission-2023MT10693`.
+- Tested implementation: `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`.
+- Prepared tag: `submission-2023MT10693`, pointing to the final documentation
+  commit on `main`. Use the tag's resolved SHA from the handoff manifest for
+  submission; its implementation/build inputs are identical to the tested SHA.
 - This revision has not been submitted or formally frozen. A documentation-only
   follow-up records its SHA; it does not change the tested code or build inputs.
 - `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, and `tests/` are present.
@@ -45,14 +47,12 @@ docker compose up --build
 
 1. Confirm the calendar date with the assigned campus coordinator. The PDF states
    **Sunday, 5:00 PM IST**, but does not provide a calendar date.
-2. Obtain the designated GitHub reviewer usernames and grant them repository access,
-   or deliberately choose a public repository. The current repository is public.
-3. Use the prepared implementation SHA above as the evaluation checkout and the
-   refreshed report from `main` or the handoff. The final report is a separate
-   documentation-only follow-up because a commit cannot contain its own hash.
-   The handoff source ZIP includes that final report and byte-identical code/build
-   inputs. If you change implementation/build inputs again, retest and select a
-   new target.
+2. The repository is public, so reviewers have read access. Invite specific
+   reviewers only if the coordinator separately requires an invitation.
+3. Use the final tag's resolved SHA from `MANIFEST.json` as the evaluation checkout.
+   Its `SUBMISSION.md` cites the tested implementation above; the final commit
+   adds documentation only. The tag, `main`, source ZIP and report all select that
+   final commit. If implementation/build inputs change, retest and refresh them.
 4. Send the coordinator the candidate name, roll number, problem identifier/title,
    accessible repository URL, and exact frozen SHA before the cutoff.
 5. Do not push further commits to the submitted branch after the cutoff. No formal

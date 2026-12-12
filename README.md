@@ -5,13 +5,13 @@ It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
-The reviewed implementation is now prepared on `main`. The tag
-`submission-2023MT10693` selects tested code commit
-`c7ff896e8062ee9eadb59aaa159458410e8031db`; `main` adds the refreshed submission
-report and handoff instructions without changing implementation or build inputs.
-The [edge-case review](docs/EDGE_CASE_REVIEW.md) and
-[full project review](docs/PROJECT_REVIEW.md) record the fixes and the 101 tests
-passed on Windows and Linux. The final report is [SUBMISSION.md](SUBMISSION.md).
+The tag `submission-2023MT10693` selects the final prepared commit on `main`,
+including the refreshed report. Its code and build inputs are identical to tested
+implementation `b5d891e05b99ef5f5b7d79d66fc8523c4a3a2098`, which the report cites.
+The [latest patch review](docs/PATCH_REVIEW.md) records corrections and validation;
+the [edge-case review](docs/EDGE_CASE_REVIEW.md) and
+[full project review](docs/PROJECT_REVIEW.md) preserve earlier evidence.
+All 101 tests passed on Windows and Linux. The final report is [SUBMISSION.md](SUBMISSION.md).
 No assignment submission has been sent.
 
 ## Run it
