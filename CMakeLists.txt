@@ -44,6 +44,17 @@ add_executable(bondengine
   src/cli/workload.cpp
   src/cli/demo.cpp)
 target_link_libraries(bondengine PRIVATE bondcore)
+option(BOND_FAST_BUILD "Build the financial core at O2 with grouped sources and a smaller CLI optimization pass" OFF)
+if(BOND_FAST_BUILD)
+  # Reuse standard-library parsing across small translation units. The two CLI
+  # files with private helper/type names remain separate translation units.
+  set_target_properties(bondcore bondengine PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 4)
+  set_source_files_properties(src/cli/portfolio_cmd.cpp src/cli/workload.cpp src/cli/demo.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+  # Pricing, risk, solvers and portfolio computations remain in bondcore at O2.
+  # Report serialization and the command dispatcher do not need the costly O2 pass.
+  target_compile_options(bondengine PRIVATE $<$<CONFIG:Release>:-O1>)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

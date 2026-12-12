@@ -1,7 +1,7 @@
 Types: deb
 URIs: https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
 Suites: noble noble-updates noble-security
-Components: main universe
+Components: main
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 # A deliberately frozen archive is historical; its signatures and package hashes
 # remain mandatory, while the live-archive expiry date is not applicable.

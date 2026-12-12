@@ -130,6 +130,13 @@ documented in [docker/README.md](docker/README.md).
 
 ## Validation boundaries
 
+Container startup uses a frozen Main-only package index, directly hash-pinned
+Ninja, and largest-first parallel SHA-256-verified dependency downloads. The optional
+verification image adds the frozen Universe index. `BOND_FAST_BUILD` groups source
+files for compilation, keeps financial calculations at `-O2`, and compiles the CLI
+at `-O1`. No pricing algorithm or tolerance is relaxed. The packaged image targets
+Linux/amd64; Compose selects that architecture. See [docker/README.md](docker/README.md).
+
 - C++ unit tests cover schedules, conventions, valuation, risk, demand, and portfolio
   invariants.
 - CLI tests cover invalid inputs, partial failures, deterministic output, sample

@@ -1,0 +1,7 @@
+Types: deb
+URIs: https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+Suites: noble noble-updates noble-security
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+# Universe is needed only by the optional verification dependencies.
+Check-Valid-Until: no

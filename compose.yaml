@@ -1,5 +1,6 @@
 services:
   evaluation:
+    platform: linux/amd64
     profiles: [evaluation]
     image: bondengine:local
     build:
@@ -7,6 +8,7 @@ services:
       target: runtime
     network_mode: none
   dashboard:
+    platform: linux/amd64
     image: bondengine-dashboard:local
     build:
       context: .
