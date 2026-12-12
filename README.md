@@ -5,15 +5,9 @@ It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
-The tag `submission-2023MT10693` selects the final prepared commit on `main`,
-including the refreshed report. Its code and build inputs are identical to tested
-implementation `ee25dd2978f091e03858d726e41325bc52e895d6`, which the report cites.
-The [startup review](docs/STARTUP_REVIEW.md) records the optimized cold-build timing;
-the [patch review](docs/PATCH_REVIEW.md) records the preceding input corrections;
-the [edge-case review](docs/EDGE_CASE_REVIEW.md) and
-[full project review](docs/PROJECT_REVIEW.md) preserve earlier evidence.
-All 101 tests passed on Windows and Linux. The final report is [SUBMISSION.md](SUBMISSION.md).
-No assignment submission has been sent.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for component flow,
+[ASSUMPTIONS.md](ASSUMPTIONS.md) for financial conventions and supported limits,
+and [SUBMISSION.md](SUBMISSION.md) for the technical report.
 
 ## Run it
 
@@ -38,7 +32,7 @@ networking disabled, and exits successfully only when all sample checks pass.
 It works in Bash, PowerShell 7, and Windows PowerShell 5.1. The dashboard below is
 an additional interface. See [docker/README.md](docker/README.md) for immutable
 base-image, package-snapshot, exact-version, and Python hash locks, and
-[docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) for final submission steps.
+[SUBMISSION.md](SUBMISSION.md) for the technical report.
 
 ### Full application: one command
 
@@ -256,28 +250,19 @@ is used where available, with a CPU-count fallback and a maximum of 256 workers.
 Results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Feature-by-feature evidence is
 in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-### Container verification
+### Verified results
 
-The following measurements describe the prepared submission revision, verified on
-11 December 2026 using Docker Desktop with Linux/amd64 containers. Current branch
-results are listed in [docs/STARTUP_REVIEW.md](docs/STARTUP_REVIEW.md).
+The optimized Linux container passed **101 tests**: 51 C++ unit, 20 CLI,
+12 QuantLib comparisons, 14 dashboard/adapter and 4 benchmark-runner tests.
+The production executable is byte-identical to the verified executable.
+All 17 desktop/mobile Chrome checks passed; the fast build also passed address
+and undefined-behavior sanitizers with 1,000 input mutations.
 
-- With the final dependency pins, a clean Git export built in a fresh isolated
-  builder and completed the offline demo in **129.018 seconds**, including the
-  base-image download and image import. Docker/builder installation was excluded.
-  An uncached build with the base already present took 71.074 seconds including
-  the demo; the exact cached Compose evaluation command took 4.395 seconds.
-  See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
-  [docs/container-validation.json](docs/container-validation.json) for environment
-  details and the limits of these single-run measurements.
-- The default CLI image built from the official Ubuntu 24.04 base. The full sample
-  demo passed with container networking disabled (`docker run --rm --network none bondengine`).
-- The Compose dashboard image built, started, and passed its HTTP health check.
-- All **79 tests** passed inside the `verify` build target: 43 C++ unit, 16 CLI,
-  12 QuantLib comparison, and 8 dashboard API tests.
-- The full Chrome browser walkthrough passed against the running dashboard container,
-  including all three views, keyboard navigation, JSON downloads, error states, and
-  layouts at 1440 px and 390 px. The native-server browser test also passed.
+The cold build and offline sample evaluation completed in **134.6 seconds** with
+an empty builder, including base/package downloads and image import. Docker and
+builder setup were excluded. Environment and measurement details are in
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
+[docs/startup-validation.json](docs/startup-validation.json).
 
 To reproduce the container test suite:
 

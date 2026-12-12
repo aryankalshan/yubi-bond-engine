@@ -148,8 +148,9 @@ Linux/amd64; Compose selects that architecture. See [docker/README.md](docker/RE
 - Playwright browser checks cover all three views, pricing interactions, downloads,
   keyboard access, error states, and desktop/mobile layouts.
 
-The prepared submission revision passed 79 unit/CLI/oracle/API tests on Windows
-and Linux, plus browser checks in native-server and container modes. That evidence
-is preserved separately from subsequent hardening. Current branch checks and their
-platform scope are recorded in [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md).
-See the run instructions in [README.md](README.md).
+The optimized Linux container passed 101 unit/CLI/oracle/API/benchmark-runner
+tests, 17 desktop/mobile browser checks and sanitizer checks with 1,000 input
+mutations. Native Windows verification covers the unchanged runtime/test sources.
+The current environment, timing and result summary is in
+[docs/startup-validation.json](docs/startup-validation.json). Run commands are in
+[README.md](README.md).

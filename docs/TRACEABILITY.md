@@ -15,12 +15,11 @@
 | N2 accuracy | residuals in `implied` blocks | 1e-9 round trips, 1e-8 oracle tolerance |
 | N3 throughput | `docs/BENCHMARKS.md` | `bondengine bench`, `scripts/benchmark.py` |
 | N4 robustness | `07`, `12` | `test_random_mutations_never_crash`, sanitizer build (`-DBOND_SANITIZE=ON`) |
-| N5 reproducibility, time | `docs/BENCHMARKS.md` | `scripts/evaluate.sh` timed on a clean clone |
+| N5 reproducibility, time | `docs/BENCHMARKS.md` | README Compose evaluation; clean-export cold-build record in `docs/startup-validation.json` |
 | N6 traceability | reports carry ids, dates, snapshot, scenario and units | this table |
 
-The [full project review](PROJECT_REVIEW.md) records the current branch's additional
-calendar, helper-validation, HTTP, UTF-8 and benchmark portability regressions.
-Historical benchmark and prepared-submission evidence remains labeled separately.
+Current verification results and the cold-build environment are in
+[startup-validation.json](startup-validation.json).
 
 ## Tolerances (fixed before the comparisons were run)
 

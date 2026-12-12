@@ -80,49 +80,28 @@ per position × scenario) becomes about 3 GiB, so **memory is the next bottlenec
 use would approach 4 GiB. The remedy is to aggregate per scenario while valuing and keep
 per-position rows only when asked, followed by more cores and a vectorised `exp`.
 
-## Cold build
+## Cold build and sample evaluation
 
-| Path | Time |
-|---|---|
-| Fresh `git clone` → `scripts/evaluate.sh` (configure, compile, all samples), 3 runs | 12.9–14.2 s |
-| `docker build --no-cache` against a **stand-in** Ubuntu 24.04 base, incl. package install | 32 s |
+The optimized implementation completed the exact README command from a clean Git
+export and a fresh empty BuildKit builder in **134.616 seconds**. This includes the
+Ubuntu base and package downloads, compilation, image import and every offline sample
+workflow. Docker Desktop and builder startup were excluded.
 
-The historical stand-in timing above does not include a Docker Hub image pull.
-The official Ubuntu base and pinned dependency build were subsequently verified;
-the new measurement below is separate from the original financial benchmarks.
+```sh
+docker compose --profile evaluation run --build --rm evaluation
+```
 
-### Pinned build validation, 11 December 2026
+Host: Intel Core i5-1335U, 12 Docker CPUs, 3,941,216,256 bytes of Docker memory,
+Linux/amd64, Ubuntu 24.04, GCC 13.3, CMake 3.28.3, Ninja 1.11.1.
+The financial core retains `-O2`; CLI/reporting uses `-O1`. Ninja compiles with six
+workers. Package archives download concurrently with verified SHA-256 hashes,
+largest first, from the fixed signed Ubuntu snapshot. See
+[the dependency pins](../docker/README.md).
 
-Windows host: Intel Core i5-1335U (10 cores, 12 logical processors), Docker Desktop
-4.86.0, Engine 29.7.2, Linux/amd64 containers, GCC 13.3, four parallel build jobs.
-The Ubuntu manifest and signed package snapshot are frozen in `docker/README.md`.
+The production executable matched the one that passed all 101 Linux tests. All 17
+browser checks and sanitizer checks with 1,000 mutations also passed. The compact
+record is [startup-validation.json](startup-validation.json).
 
-| Path | Build | Build + offline sample demo | Result |
-|---|---|---|---|
-| `docker build --no-cache` with base image already present | 70.172 s | 71.074 s | All sample workflows passed; below 180 s |
-| Clean Git export, fresh isolated builder, no base/layer/package caches | 127.342 s | 129.018 s | Includes base download and image import; all samples passed |
-| Exact Compose evaluation command with cached layers | - | 4.395 s | All sample workflows passed |
-
-This is one wall-clock run, not a latency distribution. Network and host load affect
-startup; the first row excludes the initial base-image download and Docker setup.
-The fresh-builder row includes the base-image pull but excludes installation/startup
-of Docker and the builder itself. Docker had 12 CPUs and 3,941,216,256 bytes of
-memory available. These are measured results on this host, not a universal network
-or hardware guarantee. Raw records and test summaries are in
-[container-validation.json](container-validation.json).
-
-### Optimized cold-start validation, 12 December 2026
-
-The prior final snapshot took 234.966 seconds in a later empty-cache readiness run.
-Dependency scheduling and compilation were then optimized without changing pricing
-algorithms or tolerances. The committed optimized source completed the exact Compose
-evaluation in **134.616 seconds** from a clean Git export and a fresh isolated builder,
-including base/package downloads, compilation, image import and all sample workflows.
-Docker and builder startup were excluded. A preceding prototype measured 136.864 seconds.
-
-The packaged financial core retains `-O2`; CLI/reporting uses `-O1`. Ninja uses six
-compile workers; SHA-256-verified package archives download concurrently, largest
-first. The machine still exposed 12 Docker CPUs and 3,941,216,256 bytes of memory.
-These single observations are not a universal network/hardware guarantee and do not
-replace the historical financial throughput baseline above. See
-[STARTUP_REVIEW.md](STARTUP_REVIEW.md) and [startup-validation.json](startup-validation.json).
+This is an observed wall-clock timing, not a universal network/hardware guarantee.
+The financial performance figures above are historical baseline measurements and
+were not remeasured as part of the build-time optimization.

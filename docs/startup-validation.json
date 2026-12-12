@@ -6,80 +6,15 @@
     "algorithm": "SHA256(sorted path + NUL + SHA256(file bytes; text normalized to LF) + newline)",
     "sha256": "cde37812c3da729d919b7ee30a4a8b1f81cbc71ea9e759da3e6271d845a32f67"
   },
-  "before": {
-    "date_ist": "2026-12-12",
-    "final_sha": "82cd92f66d0e2fa6089d9265c711a97ca01bad4a",
-    "command": "docker compose --profile evaluation run --build --rm evaluation",
-    "source": "source ZIP extracted from final handoff",
-    "cache": "fresh isolated docker-container BuildKit builder",
-    "builder": "bondengine-readiness-82cd92f",
-    "docker_and_builder_startup_excluded": true,
-    "elapsed_seconds": 234.9661625,
-    "exit_code": 0,
-    "under_180_seconds": false
-  },
   "cold_evaluation": {
-    "date_ist": "2026-12-12",
-    "tested_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
     "command": "docker compose --profile evaluation run --build --rm evaluation",
     "source": "clean Git export of committed optimized implementation",
-    "builder": "bondengine-fast-final",
     "cache": "fresh isolated builder; no base/layer/package caches",
     "docker_and_builder_startup_excluded": true,
     "elapsed_seconds": 134.6164621,
     "exit_code": 0,
     "under_180_seconds": true
   },
-  "cold_log": {
-    "local_path": "out/fast-final-cold.log",
-    "sha256_utf8_lf": "c5a2ee2ab0d59a4538a808924a68b8ee80865c6b94e2389dc42c8fa494605811"
-  },
-  "earlier_prototype": {
-    "date_ist": "2026-12-12",
-    "command": "docker compose --profile evaluation run --build --rm evaluation",
-    "source": "largest-first parallel verified downloads, pinned Ninja, grouped core O2/CLI O1, six build workers",
-    "builder": "bondengine-fast-cold-4",
-    "cache": "fresh isolated builder; no base/layer/package caches",
-    "docker_and_builder_startup_excluded": true,
-    "elapsed_seconds": 136.8644333,
-    "exit_code": 0,
-    "under_180_seconds": true
-  },
-  "development_trials": [
-    {
-      "date_ist": "2026-12-12",
-      "command": "docker compose --profile evaluation run --build --rm evaluation",
-      "source": "working tree with optimized CMake/Docker inputs",
-      "builder": "bondengine-fast-cold-1",
-      "cache": "fresh isolated builder; no base/layer/package caches",
-      "docker_and_builder_startup_excluded": true,
-      "elapsed_seconds": 280.8241273,
-      "exit_code": 0,
-      "under_180_seconds": false
-    },
-    {
-      "date_ist": "2026-12-12",
-      "command": "docker compose --profile evaluation run --build --rm evaluation",
-      "source": "optimized build and parallel checksum-verified downloads",
-      "builder": "bondengine-fast-cold-2",
-      "cache": "fresh isolated builder; no base/layer/package caches",
-      "docker_and_builder_startup_excluded": true,
-      "elapsed_seconds": 191.8190739,
-      "exit_code": 0,
-      "under_180_seconds": false
-    },
-    {
-      "date_ist": "2026-12-12",
-      "command": "docker compose --profile evaluation run --build --rm evaluation",
-      "source": "parallel verified downloads, pinned Ninja, grouped core O2/CLI O1, six build workers",
-      "builder": "bondengine-fast-cold-3",
-      "cache": "fresh isolated builder; no base/layer/package caches",
-      "docker_and_builder_startup_excluded": true,
-      "elapsed_seconds": 180.6508316,
-      "exit_code": 0,
-      "under_180_seconds": false
-    }
-  ],
   "environment": {
     "cpu": "Intel Core i5-1335U",
     "docker_cpus": 12,
@@ -99,23 +34,6 @@
     "grouped_translation_units": true,
     "native_default_unchanged": true
   },
-  "dependency_downloads": {
-    "parallel_workers": 6,
-    "order": "largest first",
-    "hash": "SHA256 from signed immutable APT indexes",
-    "sandbox_user": "_apt",
-    "installer_network": "disabled via --no-download",
-    "tls_verification": true,
-    "signature_verification": true,
-    "production_components": [
-      "main"
-    ],
-    "test_components": [
-      "main",
-      "universe"
-    ],
-    "ninja_sha256": "6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a"
-  },
   "counts": {
     "unit": 51,
     "cli": 20,
@@ -125,11 +43,11 @@
     "total": 101
   },
   "linux": {
+    "passed": 101
+  },
+  "windows": {
     "passed": 101,
-    "evidence": {
-      "local_path": "out/fast-final-verify.log",
-      "sha256_utf8_lf": "d2f7191f2f3764fb265b331e32572a1fc1cec221713c9a601d0c96c3299f54d1"
-    }
+    "scope": "Earlier unchanged native runtime/test sources; new container fast path tested on Linux"
   },
   "production_binary": {
     "production_sha256": "8480b7668225704cf51fd6acfe589d9dec327657e4da19c7132dcbf88aca0cad",
@@ -138,11 +56,7 @@
   },
   "browser": {
     "checks_passed": 17,
-    "console_errors": 0,
-    "evidence": {
-      "local_path": "out/fast-final-browser.log",
-      "sha256_utf8_lf": "92c7e6d41d3900b6898a29ca56cd803013ab01ee31b0ea40748e0b6a2e538690"
-    }
+    "console_errors": 0
   },
   "sanitizers": {
     "address": true,
@@ -151,61 +65,27 @@
     "cli": 20,
     "mutations": 1000,
     "seed": 20261216,
-    "reported_errors": 0,
-    "evidence": {
-      "local_path": "out/fast-final-sanitizer.log",
-      "sha256_utf8_lf": "e58b2c5c33072b445747483c4499829802964fb4016b7da45c049cfb4f1516e4"
-    }
+    "reported_errors": 0
   },
-  "checksum_rejection": {
-    "passed": true,
-    "evidence": {
-      "local_path": "out/fast-hash-rejection.log",
-      "sha256_utf8_lf": "ced387c3919d0ba6e2b75a80cb3ee363a1c7d1be839a804d2c628d0e666cdf6e"
-    }
-  },
-  "windows": {
-    "passed": 101,
-    "scope": "Earlier unchanged native runtime/test sources; new container fast path tested on Linux",
-    "python": "3.13.15",
-    "unit": {
-      "local_path": "out/submission-fixes-native-unit.log",
-      "sha256_utf8_lf": "6ea8e3e62c414292f02d285182d22adf0f375ff9e3ab9e875409a61f2ed5e084"
-    },
-    "cli": {
-      "local_path": "out/submission-fixes-native-cli.log",
-      "sha256_utf8_lf": "e2337452c825655f4c1568993c1e36280aaf143b69dfd59e39dc2634d223669a"
-    },
-    "oracle": {
-      "local_path": "out/submission-fixes-native-oracle.log",
-      "sha256_utf8_lf": "5f13a173a56bab4c64875630fa1259e0de85b7a721412372fa08bd6d4121f161"
-    },
-    "adapter": {
-      "local_path": "out/submission-fixes-native-api.log",
-      "sha256_utf8_lf": "a2789e0f5ed23daa2bf3f5f4a8ececa14d0ef4fd710b6b72f999899fb87fa49c"
-    },
-    "benchmark_runner": {
-      "local_path": "out/submission-fixes-native-scripts.log",
-      "sha256_utf8_lf": "9118a59437a926dfb00d632b466a5b24e87aa47d21d5cf67c4bdca00d9b94caf"
-    }
-  },
-  "submission_sent": false,
-  "limitations": [
-    "Single cold-run observation on this host; downloads and hardware affect time",
-    "Docker Desktop and builder startup excluded",
-    "Packaged toolchain targets Linux/amd64; other hosts may use slower emulation",
-    "Historical financial benchmark figures were not remeasured as a new stress-performance baseline"
-  ],
   "dashboard": {
     "build_passed": true,
     "smoke": {
       "health_ok": true,
       "engine_exit": 0,
       "clean_price": 101.24999999999994
-    },
-    "build_evidence": {
-      "local_path": "out/fast-dashboard-build.log",
-      "sha256_utf8_lf": "4f4122fe613100e925485a7d164d4ecbe888ec77086d50ea7e969d2735b6193e"
     }
-  }
+  },
+  "checksum_rejection": {
+    "passed": true
+  },
+  "reproduce": {
+    "tests": "docker build --target verify -t bondengine-verify .",
+    "browser": "python3 tests/dashboard/browser_check.py --chrome /path/to/chrome"
+  },
+  "limitations": [
+    "Single cold-run observation on this host; downloads and hardware affect time",
+    "Docker Desktop and builder startup excluded",
+    "Packaged toolchain targets Linux/amd64; other hosts may use slower emulation",
+    "Historical financial benchmark figures were not remeasured as a new stress-performance baseline"
+  ]
 }
