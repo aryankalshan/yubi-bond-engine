@@ -1950,8 +1950,6 @@
     "power_line_status": "Online"
   },
   "measurement_date_ist": "2026-12-13",
-  "source_base_revision": "57b273a2385de7dbd1dcaf5b2dc5939d38868f5b",
-  "working_tree_patch_sha256": "69b1c1e74b847455e02eaa0145d530f42c612742724e76ad4de4ff7d36686583",
   "build_profile": {
     "compiler": "GCC 13.3.0",
     "financial_core": "-O2",
@@ -1969,5 +1967,8 @@
     "reason_not_measured": "Host total RAM is below 12 GiB, so at least 12 GiB free was unavailable",
     "limitation": "Linear compute extrapolation; parsing, allocation, output and memory contention need not scale linearly"
   },
-  "maximum_reference_dirty_price_difference_per_100": 0
+  "maximum_reference_dirty_price_difference_per_100": 0,
+  "tested_implementation": "4137afc5345885374f6fb417b09bfef4b0b6c239",
+  "measurement_engine_sha256": "4c8092e5f301c26509f2b60affc45d168f21481c8c84bf7c828856313c56bc10",
+  "measurement_equivalence": "LF/CRLF build-driver parsing was corrected after measurement; compiled C++ sources/flags and executable bytes remain identical"
 }

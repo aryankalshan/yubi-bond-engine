@@ -1,21 +1,56 @@
 {
-  "date": "2026-12-12",
-  "tested_implementation": "59aa3a7a3fe852946c6b518ff2dfa1ad218f6a1b",
+  "date": "2026-12-13",
+  "tested_implementation": "4137afc5345885374f6fb417b09bfef4b0b6c239",
   "source_fingerprint": {
-    "files": 65,
+    "files": 80,
+    "paths": [
+      ".gitattributes",
+      ".gitignore",
+      ".dockerignore",
+      "CMakeLists.txt",
+      "Dockerfile",
+      "compose.yaml",
+      "src",
+      "tests",
+      "dashboard",
+      "scripts",
+      "docker",
+      "examples"
+    ],
     "algorithm": "SHA256(sorted path + NUL + SHA256(file bytes; text normalized to LF) + newline)",
-    "sha256": "ace1a42e3db04f424020fbc47c2837434e754b8e726c66bbf8b75072b6de3035"
+    "sha256": "7f72854a85010153f3aed72aa84565f7d0ca0f21babe33bb0c0f7a1ec53f2ee6"
   },
   "cold_evaluation": {
     "command": "docker compose --profile evaluation run --build --rm evaluation",
-    "source": "clean Git export of committed optimized implementation",
-    "cache": "fresh isolated builder; no base/layer/package caches",
+    "source": "clean Git export of tested_implementation",
+    "cache": "six independent empty docker-container builders",
     "docker_and_builder_startup_excluded": true,
-    "elapsed_seconds": 134.6164621,
+    "elapsed_seconds": 110.48703269998077,
+    "statistic": "maximum of six repetitions",
+    "min_seconds": 90.66107780000311,
+    "median_seconds": 103.55059215000074,
+    "max_seconds": 110.48703269998077,
     "exit_code": 0,
     "under_180_seconds": true,
-    "tested_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
-    "scope": "CLI/build inputs unchanged by dashboard-only quote-date warning"
+    "resource_groups": {
+      "12": {
+        "min_seconds": 90.66107780000311,
+        "median_seconds": 106.84910759999184,
+        "max_seconds": 108.8496764000156,
+        "runs": 3
+      },
+      "4": {
+        "min_seconds": 98.46295770001598,
+        "median_seconds": 100.25207670000964,
+        "max_seconds": 110.48703269998077,
+        "runs": 3
+      }
+    },
+    "resource_method": "builder cpuset/memory limits and runtime Compose resource overrides; Docker Desktop settings unchanged",
+    "global_caches_pruned": false,
+    "global_images_retained": true,
+    "requested_memory_limit_bytes": 4294967296,
+    "effective_vm_memory_bytes": 3941216256
   },
   "environment": {
     "cpu": "Intel Core i5-1335U",
@@ -26,7 +61,8 @@
     "cmake": "3.28.3",
     "ninja": "1.11.1",
     "cli_compile_workers": 6,
-    "verification_compile_workers": 4
+    "verification_compile_workers": 4,
+    "cmake_and_ninja_role": "verification only"
   },
   "build_profile": {
     "financial_core": "-O2",
@@ -34,7 +70,8 @@
     "fp_contraction": "off",
     "fast_math": false,
     "grouped_translation_units": true,
-    "native_default_unchanged": true
+    "native_default_unchanged": true,
+    "production_driver": "docker/build-engine.sh; CMake source lists, financial O2, CLI O1; no CMake/Ninja installed for evaluation build"
   },
   "counts": {
     "unit": 51,
@@ -49,18 +86,20 @@
   },
   "windows": {
     "passed": 101,
-    "scope": "Earlier unchanged native runtime/test sources; new container fast path tested on Linux"
+    "scope": "Earlier 101-test Windows baseline; final-polish engine changes are verified on Linux"
   },
   "production_binary": {
-    "production_sha256": "8480b7668225704cf51fd6acfe589d9dec327657e4da19c7132dcbf88aca0cad",
-    "verified_sha256": "8480b7668225704cf51fd6acfe589d9dec327657e4da19c7132dcbf88aca0cad",
-    "identical": true
+    "production_sha256": "4c8092e5f301c26509f2b60affc45d168f21481c8c84bf7c828856313c56bc10",
+    "verified_sha256": "4c8092e5f301c26509f2b60affc45d168f21481c8c84bf7c828856313c56bc10",
+    "identical": true,
+    "verification": "CLI/oracle/adapter suites execute a byte-identical copy of the final Docker executable; CMake demo comparison excludes timing files"
   },
   "browser": {
-    "checks_passed": 18,
+    "checks_passed": 17,
     "console_errors": 0,
-    "platform": "native Windows / Google Chrome",
-    "quote_date_warning_passed": true
+    "mobile_width_px": 390,
+    "quote_date_warning_passed": true,
+    "yield_percent_hint_passed": true
   },
   "sanitizers": {
     "address": true,
@@ -68,7 +107,7 @@
     "unit": 51,
     "cli": 20,
     "mutations": 1000,
-    "seed": 20261216,
+    "seed": 20261211,
     "reported_errors": 0
   },
   "dashboard": {
@@ -82,6 +121,7 @@
     "latest_smoke": {
       "health": true,
       "warning_assets_present": true,
+      "yield_hint_assets_present": true,
       "future_settlement": "2031-06-13",
       "yield": 0.075,
       "engine_exit": 0
@@ -95,11 +135,327 @@
     "browser": "python3 tests/dashboard/browser_check.py --chrome /path/to/chrome"
   },
   "limitations": [
-    "Single cold-run observation on this host; downloads and hardware affect time",
-    "Docker Desktop and builder startup excluded",
-    "Packaged toolchain targets Linux/amd64; other hosts may use slower emulation",
-    "Historical financial benchmark figures were not remeasured as a new stress-performance baseline"
+    "Observed timings on this host, not a universal hardware/network guarantee",
+    "Docker Desktop/builder startup excluded",
+    "4-CPU groups use isolated cgroups; effective VM memory is 3.67 GiB, below requested 4 GiB",
+    "Power conditions changed during the session; before/after is not a controlled power comparison",
+    "Pinned Linux/amd64 image uses emulation on other architectures"
   ],
   "engine_baseline_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
-  "validation_scope": "101-test Linux and Windows baselines, sanitizers and cold timing retained for unchanged engine/build inputs; 14 adapter and 18 browser checks rerun for the quote-date warning."
+  "validation_scope": "101 distinct Linux tests; production CLI/oracle/adapter/script checks; 17 browser checks; 51 sanitizer unit and 20 CLI tests with 1000 mutations. Windows result is historical.",
+  "cold_runs": {
+    "tested_implementation": "4137afc5345885374f6fb417b09bfef4b0b6c239",
+    "runs": [
+      {
+        "cpus": 12,
+        "repeat": 1,
+        "elapsed_seconds": 106.84910759999184,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 11.4,
+          "metadata_seconds": 3.1,
+          "export_seconds": 13.9,
+          "index_resolution_seconds": 7.843922138214111,
+          "package_download_seconds": 28.425716400146484,
+          "package_install_seconds": 11.037636041641235,
+          "compile_link_seconds": 21.909361600875854,
+          "dependency_stage_seconds": 47.6
+        }
+      },
+      {
+        "cpus": 12,
+        "repeat": 2,
+        "elapsed_seconds": 108.8496764000156,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 17.1,
+          "metadata_seconds": 4.0,
+          "export_seconds": 5.9,
+          "index_resolution_seconds": 6.019534111022949,
+          "package_download_seconds": 31.64946746826172,
+          "package_install_seconds": 13.750975608825684,
+          "compile_link_seconds": 16.534995317459106,
+          "dependency_stage_seconds": 51.9
+        }
+      },
+      {
+        "cpus": 12,
+        "repeat": 3,
+        "elapsed_seconds": 90.66107780000311,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 10.1,
+          "metadata_seconds": 2.7,
+          "export_seconds": 7.5,
+          "index_resolution_seconds": 5.541773319244385,
+          "package_download_seconds": 26.367563247680664,
+          "package_install_seconds": 12.37932014465332,
+          "compile_link_seconds": 16.244905948638916,
+          "dependency_stage_seconds": 44.9
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 1,
+        "elapsed_seconds": 98.46295770001598,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 13.6,
+          "metadata_seconds": 4.6,
+          "export_seconds": 5.5,
+          "index_resolution_seconds": 5.9977593421936035,
+          "package_download_seconds": 30.538076877593994,
+          "package_install_seconds": 9.29961633682251,
+          "compile_link_seconds": 17.81233310699463,
+          "dependency_stage_seconds": 46.2
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 2,
+        "elapsed_seconds": 110.48703269998077,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 14.5,
+          "metadata_seconds": 5.3,
+          "export_seconds": 7.3,
+          "index_resolution_seconds": 14.199317216873169,
+          "package_download_seconds": 31.141107082366943,
+          "package_install_seconds": 10.440940856933594,
+          "compile_link_seconds": 17.259520530700684,
+          "dependency_stage_seconds": 56.2
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 3,
+        "elapsed_seconds": 100.25207670000964,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 12.6,
+          "metadata_seconds": 3.4,
+          "export_seconds": 5.8,
+          "index_resolution_seconds": 6.065328598022461,
+          "package_download_seconds": 32.77864623069763,
+          "package_install_seconds": 13.293666124343872,
+          "compile_link_seconds": 17.013061046600342,
+          "dependency_stage_seconds": 52.6
+        }
+      }
+    ],
+    "summary": {
+      "12": {
+        "min_seconds": 90.66107780000311,
+        "median_seconds": 106.84910759999184,
+        "max_seconds": 108.8496764000156,
+        "runs": 3
+      },
+      "4": {
+        "min_seconds": 98.46295770001598,
+        "median_seconds": 100.25207670000964,
+        "max_seconds": 110.48703269998077,
+        "runs": 3
+      }
+    }
+  },
+  "rejected_before_optimization": {
+    "tested_implementation": "02f6d7049715b52e5764e14171ee3f74feaf1d28",
+    "runs": [
+      {
+        "cpus": 12,
+        "repeat": 1,
+        "elapsed_seconds": 192.78622070001438,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 14.9,
+          "metadata_seconds": 6.1,
+          "export_seconds": 11.4,
+          "dependency_stage_seconds": 94.3,
+          "configure_compile_link_seconds": 54.0
+        }
+      },
+      {
+        "cpus": 12,
+        "repeat": 2,
+        "elapsed_seconds": 308.791206599999,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 18.4,
+          "metadata_seconds": 7.0,
+          "export_seconds": 11.6,
+          "dependency_stage_seconds": 77.7,
+          "configure_compile_link_seconds": 176.5
+        }
+      },
+      {
+        "cpus": 12,
+        "repeat": 3,
+        "elapsed_seconds": 166.311408700014,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 22.8,
+          "metadata_seconds": 7.6,
+          "export_seconds": 9.5,
+          "dependency_stage_seconds": 74.5,
+          "configure_compile_link_seconds": 37.4
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 1,
+        "elapsed_seconds": 168.07718100000056,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 16.3,
+          "metadata_seconds": 5.3,
+          "export_seconds": 10.6,
+          "dependency_stage_seconds": 78.0,
+          "configure_compile_link_seconds": 39.4
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 2,
+        "elapsed_seconds": 99.73390659998404,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 12.1,
+          "metadata_seconds": 3.2,
+          "export_seconds": 6.6,
+          "dependency_stage_seconds": 53.1,
+          "configure_compile_link_seconds": 17.2
+        }
+      },
+      {
+        "cpus": 4,
+        "repeat": 3,
+        "elapsed_seconds": 101.04752860000008,
+        "exit_code": 0,
+        "all_samples_passed": true,
+        "empty_builder": true,
+        "stage_breakdown": {
+          "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+          "base_pull_seconds": 11.0,
+          "metadata_seconds": 3.1,
+          "export_seconds": 5.2,
+          "dependency_stage_seconds": 55.3,
+          "configure_compile_link_seconds": 19.0
+        }
+      }
+    ],
+    "summary": {
+      "12": {
+        "min_seconds": 166.311408700014,
+        "median_seconds": 192.78622070001438,
+        "max_seconds": 308.791206599999,
+        "runs": 3
+      },
+      "4": {
+        "min_seconds": 99.73390659998404,
+        "median_seconds": 101.04752860000008,
+        "max_seconds": 168.07718100000056,
+        "runs": 3
+      }
+    },
+    "accepted": false,
+    "reason": "some runs exceeded the 180-second limit; unnecessary evaluation-stage CMake/Ninja dependencies removed"
+  },
+  "power_conditions": {
+    "initial_baseline_observation": {
+      "host": "Intel Core i5-1335U, 10 cores/12 threads, Windows 11 Home Single Language",
+      "physical_ram_kib": 8065744,
+      "free_ram_kib_at_check": 896528,
+      "battery_percent_at_check": 27,
+      "battery_status": "discharging",
+      "power_scheme": "Balanced",
+      "user_instruction": "Continue on battery and record these conditions",
+      "docker_memory_bytes": 3941216256,
+      "resource_caveat": "4-CPU/4-GiB limits are isolated builder/runtime cgroups; Docker Desktop settings were not changed; effective memory is bounded by the smaller host VM limit."
+    },
+    "later_observation": {
+      "battery_percent": 68.00000071525574,
+      "battery_charge_status": "High",
+      "power_line_status": "Offline",
+      "observed_at_utc": "2026-12-12T20:01:02.5840170Z"
+    },
+    "note": "Initial baseline was on battery. Later AC/charging was observed. Before/after is not a controlled comparison of identical power conditions."
+  },
+  "demo_comparison": {
+    "files": 20,
+    "identical_to_bdfe48a": true,
+    "identical_to_cmake": true,
+    "exempt": [
+      "13-generate.log",
+      "14-benchmark.json"
+    ],
+    "normal_rate_shocks_bp": [
+      0,
+      200,
+      -200
+    ]
+  },
+  "crlf_checkout_regression": {
+    "cmake_crlf_lines": 70,
+    "sha256": "4c8092e5f301c26509f2b60affc45d168f21481c8c84bf7c828856313c56bc10",
+    "produced_binary_identical": true,
+    "all_samples_passed": true,
+    "before_fix": {
+      "seconds": 48.878197,
+      "effective_vm_memory_bytes": 3941216256,
+      "cpus": 4,
+      "empty_builder": true,
+      "all_samples_passed": false,
+      "exit_code": 1,
+      "release_sha": "8bdeded51dce96a71e3966f2b4bea0655a5dad8b"
+    },
+    "cause_and_fix": "Windows CRLF CMake source lists were not parsed; normalize CR before matching and fail explicitly if source lists are empty"
+  },
+  "no_cache_stage_profile": {
+    "command": "docker buildx build --no-cache --progress=plain --target runtime --load .",
+    "note": "Separate stage profile; base image may already be cached; not counted among six fresh-builder measurements",
+    "stage_breakdown": {
+      "note": "Stage durations overlap where BuildKit runs independent steps; these are not additive wall-clock components.",
+      "base_pull_seconds": 0,
+      "metadata_seconds": 0,
+      "export_seconds": 8.4,
+      "index_resolution_seconds": 5.659431457519531,
+      "package_download_seconds": 36.76246476173401,
+      "package_install_seconds": 9.901370525360107,
+      "compile_link_seconds": 18.331482887268066,
+      "dependency_stage_seconds": 52.8
+    }
+  }
 }

@@ -19,9 +19,10 @@ From the repository root, with Docker running:
 docker compose --profile evaluation run --build --rm evaluation
 ```
 
-The committed optimized version completed this command in **134.6 seconds** with
-a fresh empty builder, including image/package downloads, compilation, image import
-and all sample workflows. Docker/BuildKit setup is excluded. See
+Six fresh-builder runs completed this command in **90.7–110.5 seconds**
+(median **103.6 s**): three at 12 CPUs and three at 4 CPUs. Image/package
+downloads, compilation, image import and all samples are included; Docker/BuildKit
+setup is excluded. See
 [the timing record](docs/startup-validation.json) for conditions; download speed and
 host load still affect timings. Containers target Linux/amd64; Compose selects the
 platform automatically. The financial core retains `-O2` and strict floating-point
@@ -269,9 +270,8 @@ Production and CMake demo outputs match byte for byte, excluding timing files.
 All 17 desktop/mobile Chrome checks passed, including quote-date and yield-unit hints; the fast build also passed address
 and undefined-behavior sanitizers with 1,000 input mutations.
 
-The cold build and offline sample evaluation completed in **134.6 seconds** with
-an empty builder, including base/package downloads and image import. Docker and
-builder setup were excluded. Environment and measurement details are in
+All six fresh-builder evaluation runs passed the 180-second limit. Setup is
+excluded. Environment, power conditions and measurement details are in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
 [docs/startup-validation.json](docs/startup-validation.json).
 

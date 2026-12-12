@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `59aa3a7a3fe852946c6b518ff2dfa1ad218f6a1b` (tested implementation; submit the final documentation tag with identical code)
+- **Target Commit Hash:** `4137afc5345885374f6fb417b09bfef4b0b6c239` (tested implementation; submit the final documentation tag with identical code)
 
 ## 1. Problem Definition
 
@@ -72,7 +72,10 @@ Median [95% bootstrap CI], 2,000 resamples, seed 20261212; standard/stress use 3
 Worker results are bit-identical; reference differences are below 1e-8. Raw samples, throughput,
 power conditions and end-to-end intervals are in docs/benchmark_results.json. Dependency versions and hashes remain frozen.
 
-Cold build results are recorded in docs/startup-validation.json; final repeat timings are refreshed before release.
+Six cold builds plus offline samples passed: 12-CPU min/median/max 90.7/106.8/108.8s;
+4-CPU 98.5/100.3/110.5s. Downloads, compilation and image import included; Docker/builder
+startup excluded. Effective RAM: 3.67 GiB; power conditions varied. Evaluation needs
+no CMake/Ninja download. Full records: docs/startup-validation.json.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -100,3 +103,5 @@ handling and build-script ordering were also corrected and tested.
 
 I reviewed the implementation, test outputs, pricing traces, and limitations with
 AI-assisted tooling.
+
+The build driver initially assumed LF CMake input; a fresh Windows clone exposed empty source lists. Normalizing CRLF and checking lists fixed it.

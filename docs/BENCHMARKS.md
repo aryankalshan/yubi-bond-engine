@@ -78,5 +78,24 @@ Windows reports RSS as null when unavailable. No third-party statistics package 
 
 ## Cold build and sample evaluation
 
-Cold-start repetitions and stage timings are recorded separately in [startup-validation.json](startup-validation.json).
-The earlier two-vCPU benchmark tables have been replaced by these measured results; prior revisions remain in Git history.
+Six empty-builder runs of the complete implementation passed the 180-second limit.
+Docker Desktop/builder startup is excluded; base/package downloads, compilation,
+image import and all offline sample workflows are included.
+
+| CPU cap | Runs | Min s | Median s | Max s |
+|---|---:|---:|---:|---:|
+| 12 | 3 | 90.66 | 106.85 | 108.85 |
+| 4 | 3 | 98.46 | 100.25 | 110.49 |
+
+The 4-CPU/4-GiB limits are applied to isolated builders/runtime containers; Docker
+Desktop settings are unchanged. Effective VM memory is only 3.67 GiB. Initial
+baseline runs were on battery; AC was observed later, so before/after is not a
+controlled power comparison. The rejected baseline and every final timing are retained
+in [startup-validation.json](startup-validation.json). The largest unnecessary
+evaluation dependencies, CMake and Ninja, were removed from that build stage;
+verification retains their exact pins. Financial O2, CLI O1 and strict FP remain.
+
+A separate `--no-cache --progress=plain` run records index resolution, archive
+download, installation, compilation/link and image export intervals. Stage durations
+can overlap and do not sum directly to wall time. Downloads/emulation/host load can
+still change startup time; these observations are not universal guarantees.
