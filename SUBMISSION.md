@@ -21,15 +21,15 @@ calendars and market levels are illustrative.
 4. Portfolio shocks reuse prepared flows; auction bids produce demand ladders,
    elasticity, allocations, clearing prices, and execution VWAP.
 
-Strict validation rejects ambiguity. One accrual formula improves consistency;
-explicit conventions take precedence where library definitions differ.
+Trade-offs: C++20 for throughput over Python's flexibility; in-tree JSON to avoid extra
+pinned dependencies; strict validation over guessing; one accrual formula for consistency.
 
 ## 3. User Interface Design
 
 The CLI returns JSON or readable pricing/demand tables. The optional browser offers
 Bond Pricing, Portfolio Scenarios, and Auction Demand, with keyboard access, charts,
 diagnostics, and downloads. Partial failures retain valid results.
-`docker compose up --build` starts the dashboard; README gives the sample-evaluation command.
+`docker compose up --build` starts the dashboard.
 
 ## 4. System Architecture & Technical Approach
 
@@ -38,8 +38,9 @@ reporting. Python's standard-library HTTP adapter invokes the executable without
 shell; the browser formats engine results.
 
 Pipeline: terms/calendar -> schedule -> settlement entitlement -> valuation.
-Dirty price is eligible-payment PV; clean equals dirty minus accrued interest, per
-100 original face. Curves interpolate log discount factors without extrapolation.
+Dirty = Σ CF·DF over eligible payments; clean = dirty − accrued, per 100 original face.
+Yield discounting uses (1 + y/f)^−n, n in quasi-coupon periods; Z-spread applies e^(−z·t).
+Curves interpolate log discount factors without extrapolation.
 Bracketed Newton solvers use log-price for stability. Prepared portfolio flows store
 amount, time, pillar index, and interpolation weight, avoiding repeated schedule work.
 README.md contains the component diagram and financial conventions.
@@ -69,13 +70,13 @@ Median [95% bootstrap CI], 2,000 resamples, seed 20261212; standard/stress use 3
 | 10k×100, ms | 280.67 [261.68–311.57] | 190.44 [173.96–208.72] | 170.29 [158.51–188.49] | 104.73 [99.30–108.74] |
 | 10k×1000, s | 2.06 [1.97–2.22] | 1.52 [1.29–1.65] | 1.79 [1.63–2.07] | 1.11 [1.04–1.26] |
 
-Worker results are bit-identical; reference differences are below 1e-8. Throughput,
-power conditions, end-to-end intervals and reproduction commands are in README.md. Dependency versions and hashes remain frozen.
+Single-bond price and risk: p50/p95/p99 574/1,801/2,292 ns (100k samples). Four workers
+trail two on stress, likely from efficiency-core scheduling. Worker results are
+bit-identical; reference differences are below 1e-8.
 
 Six cold builds plus offline samples passed: 12-CPU min/median/max 90.7/106.8/108.8s;
 4-CPU 98.5/100.3/110.5s. Downloads, compilation and image import included; Docker/builder
-startup excluded. Effective RAM: 3.67 GiB; power conditions varied. Evaluation needs
-no CMake/Ninja download. Measurement conditions: README.md.
+startup excluded; power conditions varied. Evaluation needs no CMake/Ninja download.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -101,7 +102,7 @@ An external AI-assisted review found comma stripping turned `101,25` into 10125.
 Grouping validation and browser regressions now reject ambiguous decimals; BOM
 handling and build-script ordering were also corrected and tested.
 
+The build driver initially assumed LF CMake input; a fresh Windows clone exposed empty source lists. Normalizing CRLF and checking lists fixed it.
+
 I reviewed the implementation, test outputs, pricing traces, and limitations with
 AI-assisted tooling.
-
-The build driver initially assumed LF CMake input; a fresh Windows clone exposed empty source lists. Normalizing CRLF and checking lists fixed it.
