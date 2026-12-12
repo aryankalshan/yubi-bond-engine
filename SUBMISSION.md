@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `4137afc5345885374f6fb417b09bfef4b0b6c239` (tested pricing implementation; final submission tag includes repository cleanup)
+- **Target Commit Hash:** `757fe2f3b7f9d4ba53430fd45ec5553b5cf57ac9` (tested implementation; final documentation tag has identical runtime/build inputs)
 
 ## 1. Problem Definition
 
