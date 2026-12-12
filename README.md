@@ -50,6 +50,11 @@ not need to install C++, CMake, Python, or npm on the host. The first build need
 access for Ubuntu and its packages; the application uses the bundled sample data and
 does not need external services at runtime.
 
+The bundled price quotes are sample inputs for settlement **14 December 2026**.
+Changing settlement keeps the entered price and shows a date warning until you
+enter a price for the selected date, use a yield assumption, or choose **Curve only**.
+Curve-only valuation uses the loaded market snapshot, not predicted future rates.
+
 Press **Ctrl+C** to stop the foreground application. Use `docker compose up --build -d`
 to run it in the background, `docker compose logs -f` to view logs, and
 `docker compose down` to stop and remove its container and network.
@@ -255,7 +260,7 @@ in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 The optimized Linux container passed **101 tests**: 51 C++ unit, 20 CLI,
 12 QuantLib comparisons, 14 dashboard/adapter and 4 benchmark-runner tests.
 The production executable is byte-identical to the verified executable.
-All 17 desktop/mobile Chrome checks passed; the fast build also passed address
+All 18 desktop/mobile Chrome checks passed, including quote-date warnings; the fast build also passed address
 and undefined-behavior sanitizers with 1,000 input mutations.
 
 The cold build and offline sample evaluation completed in **134.6 seconds** with

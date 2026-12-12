@@ -149,8 +149,9 @@ Linux/amd64; Compose selects that architecture. See [docker/README.md](docker/RE
   keyboard access, error states, and desktop/mobile layouts.
 
 The optimized Linux container passed 101 unit/CLI/oracle/API/benchmark-runner
-tests, 17 desktop/mobile browser checks and sanitizer checks with 1,000 input
-mutations. Native Windows verification covers the unchanged runtime/test sources.
+tests and sanitizer checks with 1,000 input mutations. The latest native dashboard
+run passed 18 desktop/mobile browser checks, including price quote date warnings.
+Native Windows verification also covers the unchanged engine runtime/test sources.
 The current environment, timing and result summary is in
 [docs/startup-validation.json](docs/startup-validation.json). Run commands are in
 [README.md](README.md).

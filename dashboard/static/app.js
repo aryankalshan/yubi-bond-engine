@@ -71,6 +71,7 @@ const state = {
   charts: {},
   sort: { key: "payment_date", dir: "ascending" },
   portfolio: { scenario: null, currency: null },
+  priceQuoteContext: null,
 };
 
 class InputError extends Error {
@@ -336,7 +337,9 @@ function chooseBond(bond, { run = true } = {}) {
   if (stored && ["clean", "dirty", "yield"].includes(stored.type)) {
     $(`qt-${stored.type}`).checked = true;
     $("quote-value").value = stored.type === "yield" ? String(+(stored.value * 100).toPrecision(12)) : String(stored.value);
-    $("quote-source").textContent = "Quote from quotes.json";
+    const settlement = state.meta.sample_data ? state.meta.default_settlement : null;
+    state.priceQuoteContext = { settlement, source: "stored" };
+    $("quote-source").textContent = settlement ? `Sample quote for ${fmtDate(settlement)}` : "Quote from quotes.json (date unspecified)";
   } else {
     $("quote-source").textContent = "No stored quote for this bond: using your value";
   }
@@ -408,6 +411,23 @@ function updateQuoteUnit() {
   $("quote-unit").textContent = t === "yield" ? "% yield" : t === "none" ? "" : "per 100";
   $("quote-label").textContent = t === "yield" ? "Yield to maturity" : t === "none" ? "Quote value (not used)" : `${t === "clean" ? "Clean" : "Dirty"} price`;
   input.disabled = t === "none";
+  updateQuoteDateWarning();
+}
+
+function updateQuoteDateWarning() {
+  const warning = $("quote-date-warning");
+  const context = state.priceQuoteContext;
+  const settlement = $("settlement").value;
+  const mismatch = ["clean", "dirty"].includes(quoteType()) && context?.settlement && settlement && context.settlement !== settlement;
+  warning.hidden = !mismatch;
+  warning.innerHTML = mismatch ? alertHtml("warn", "Price quote is for another settlement date",
+    `<p>This price was ${context.source === "stored" ? "loaded" : "entered"} for ${esc(fmtDate(context.settlement))}; selected settlement is ${esc(fmtDate(settlement))}. Enter a price for this date, use a yield assumption, or select Curve only. Repricing reuses the entered price; it does not forecast a new market quote.</p>`) : "";
+}
+
+function rememberEnteredQuote() {
+  state.priceQuoteContext = { settlement: $("settlement").value, source: "entered" };
+  $("quote-source").textContent = `Your quote for ${fmtDate($("settlement").value)}`;
+  updateQuoteDateWarning();
 }
 
 function buildPricing() {
@@ -897,7 +917,8 @@ async function init() {
   for (const [id, view] of [["settlement", "pricing"], ["quote-value", "pricing"], ["workers", "portfolio"], ["auction-size", "auction"]])
     $(id).addEventListener("input", () => {
       $(id).removeAttribute("aria-invalid");
-      if (id === "quote-value") $("quote-source").textContent = "Your quote";
+      if (id === "quote-value") rememberEnteredQuote();
+      if (id === "settlement") updateQuoteDateWarning();
       markStale(view, false);
     });
   $("portfolio-file").addEventListener("change", runPortfolio);
