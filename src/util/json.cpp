@@ -294,7 +294,18 @@ Value parse_file(const std::string& path) {
   std::ostringstream buf;
   buf << in.rdbuf();
   if (in.bad()) throw Diag("FILE_READ_ERROR", "cannot read input file", "", path);
-  const std::string text = buf.str();
+  const std::string contents = buf.str();
+  std::string_view text = contents;
+  // Windows editors and PowerShell often add a byte-order mark. RFC 8259 lets a parser
+  // ignore one in UTF-8; UTF-16/32 files get a clear request to re-save as UTF-8.
+  if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3);
+  const bool wide_bom = text.starts_with("\xFF\xFE") || text.starts_with("\xFE\xFF");
+  const bool wide_nul = text.size() >= 2 && (text[0] == '\0' || text[1] == '\0');
+  if (wide_bom || wide_nul)
+    throw Diag("INVALID_ENCODING",
+               "file is UTF-16 or UTF-32; save it as UTF-8 (for example PowerShell: "
+               "Set-Content -Encoding utf8)",
+               "", path);
   return parse(text, path);
 }
 

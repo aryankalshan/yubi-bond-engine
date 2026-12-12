@@ -177,7 +177,12 @@ def main():
             expect(page.locator("#quote-value")).to_have_attribute("aria-invalid", "true")
             expect(page.locator("#quote-value")).to_be_focused()
             assert runs() == before, "invalid quote reached the engine"
-            ok("a non-numeric quote is caught before the engine; field marked invalid and focused")
+            for typed in ("101,25", "1,01.25", "101 25", "1_000", "1,000,00"):
+                page.locator("#quote-value").fill(typed)
+                page.locator("#reprice").click()
+                expect(page.locator("#pricing-alerts")).to_contain_text("Check the input")
+                assert runs() == before, f"ambiguous quote {typed!r} reached the engine"
+            ok("non-numeric and ambiguous quotes (abc, 101,25, 101 25) are caught before the engine; field marked invalid and focused")
             page.locator("#quote-value").fill("101.25")
             page.locator("#settlement").fill("2020-01-01")
             page.locator("#reprice").click()
@@ -240,6 +245,19 @@ def main():
             ok("auction size 400: filled 290, unfilled 110, no clearing price, VWAP 101.2241")
             if shots:
                 page.screenshot(path=str(shots / "desktop-auction.png"), full_page=True)
+            before = runs()
+            for typed in ("1,5", "1,50"):
+                page.locator("#auction-size").fill(typed)
+                page.locator("#auction-size").press("Enter")
+                expect(page.locator("#auction-alerts")).to_contain_text("comma in an unexpected place")
+                assert runs() == before, f"ambiguous auction size {typed!r} reached the engine"
+            for typed, expected in (("1,000", 1000), ("10,00,000", 1000000), ("1,000.5", 1000.5)):
+                page.locator("#auction-size").fill(typed)
+                with page.expect_response(lambda response: response.url.endswith("/api/demand")) as reply:
+                    page.locator("#auction-size").press("Enter")
+                result = reply.value.json()
+                assert result["exit_code"] == 0, result
+                assert result["result"]["sizes"][0]["requested"] == expected, typed
             page.locator("#auction-size").fill("150")
             page.locator("#auction-size").press("Enter")
             expect(a.nth(3)).to_contain_text("101.2500")

@@ -242,10 +242,20 @@ function downloadJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Commas are accepted only as digit grouping (1,000,000 or Indian 10,00,000), never as a
+// decimal point: "101,25" must not silently become 10125.
+const GROUPED = [/^\d{1,3}(,\d{3})+$/, /^\d{1,2}(,\d{2})*,\d{3}$/];
 function parseNumber(id, label) {
-  const raw = $(id).value.trim().replace(/[,\s_]/g, "").replace(MINUS, "-");
+  const shown = $(id).value.trim();
+  let raw = shown.replace(MINUS, "-");
   if (raw === "") throw new InputError(id, `${label} is empty`);
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(raw)) throw new InputError(id, `${label} must be a number, got “${$(id).value.trim()}”`);
+  const parts = raw.match(/^[-+]?([\d,]*)(\.\d*)?([eE][-+]?\d+)?$/);
+  if (parts && parts[1].includes(",")) {
+    if (!GROUPED.some((re) => re.test(parts[1])))
+      throw new InputError(id, `${label} has a comma in an unexpected place (“${shown}”). Use a dot for decimals, for example 101.25`);
+    raw = raw.replace(/,/g, "");
+  }
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(raw)) throw new InputError(id, `${label} must be a number, got “${shown}”`);
   const v = Number(raw);
   if (!Number.isFinite(v)) throw new InputError(id, `${label} is out of range`);
   return v;

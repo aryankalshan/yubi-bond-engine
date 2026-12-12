@@ -238,6 +238,22 @@ class EngineFailures(unittest.TestCase):
             result = engine.run(["demand", "--book", str(path), "--sizes", "150"])
         self.assertEqual(result["exit_code"], 0, result["diagnostics"])
         self.assertEqual(result["result"]["book_id"], book["book_id"])
+        # The adapter must see BOM-prefixed metadata as well as the C++ engine.
+        with tempfile.TemporaryDirectory() as directory:
+            data = pathlib.Path(directory)
+            for source in (ROOT / "examples").glob("*.json"):
+                (data / source.name).write_bytes(b"\xef\xbb\xbf" + source.read_bytes())
+            app = adapter.App(adapter.Engine(ENGINE, data))
+            meta = app.meta()
+            self.assertIn("FIX-2031", [b["id"] for b in meta["bonds"]])
+            self.assertEqual(meta["snapshot"]["as_of"], "2026-12-11")
+            self.assertEqual(meta["quotes"]["FIX-2031"]["value"], 101.25)
+            result = app.analyze({"bond_id": "FIX-2031", "settlement": "2026-12-14",
+                                  "quote_type": "clean", "quote_value": 101.25})
+            self.assertEqual(result["exit_code"], 0, result["diagnostics"])
+            self.assertAlmostEqual(result["result"]["results"][0]["yield_valuation"]["clean_price"], 101.25)
+            (data / "market.json").write_text("{}", encoding="utf-16")
+            self.assertIsNone(app.read_json("market.json"))
 
     def test_unavailable_or_timed_out_engine_returns_diagnostics(self):
         spec = importlib.util.spec_from_file_location("bondengine_adapter", ROOT / "dashboard" / "server.py")

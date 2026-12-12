@@ -191,9 +191,9 @@ class App:
             p = self.engine.data / name
             if not p.is_file():
                 continue
-            try:
-                bonds = json.loads(p.read_text(encoding="utf-8")).get("bonds", [])
-            except (json.JSONDecodeError, AttributeError):
+            doc = self.read_json(name)
+            bonds = doc.get("bonds", []) if isinstance(doc, dict) else []
+            if not isinstance(bonds, list):
                 continue
             for b in bonds:
                 if isinstance(b, dict) and isinstance(b.get("id"), str) and ID.match(b["id"]):
@@ -207,8 +207,8 @@ class App:
     def read_json(self, name):
         p = self.engine.data / name
         try:
-            return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
-        except json.JSONDecodeError:
+            return json.loads(p.read_text(encoding="utf-8-sig")) if p.is_file() else None
+        except (json.JSONDecodeError, UnicodeError):
             return None
 
     def meta(self):

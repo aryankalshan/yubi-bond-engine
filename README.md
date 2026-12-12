@@ -160,7 +160,7 @@ A text trace of one price:
 
 ## Input files
 
-All are strict JSON: unknown or duplicate keys are errors. Rates are decimals, shocks are
+All are strict UTF-8 JSON (a byte-order mark is ignored): unknown or duplicate keys are errors. Rates are decimals, shocks are
 basis points, dates are `YYYY-MM-DD`. Complete examples are in [`examples/`](examples).
 
 | File | Shape |

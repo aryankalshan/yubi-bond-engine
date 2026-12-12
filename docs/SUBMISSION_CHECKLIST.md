@@ -46,7 +46,7 @@ docker compose up --build
 1. Confirm the calendar date with the assigned campus coordinator. The PDF states
    **Sunday, 5:00 PM IST**, but does not provide a calendar date.
 2. Obtain the designated GitHub reviewer usernames and grant them repository access,
-   or deliberately choose a public repository. The current repository is private.
+   or deliberately choose a public repository. The current repository is public.
 3. Use the prepared implementation SHA above as the evaluation checkout and the
    refreshed report from `main` or the handoff. The final report is a separate
    documentation-only follow-up because a commit cannot contain its own hash.

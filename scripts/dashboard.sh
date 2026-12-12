@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ ! -x build/bondengine ]; then
   generator=""
-  command -v ninja >/dev/null 2>&1 && generator="-G Ninja"
+  if [ ! -f build/CMakeCache.txt ] && command -v ninja >/dev/null 2>&1; then generator="-G Ninja"; fi
   # shellcheck disable=SC2086
   cmake -S . -B build $generator -DBUILD_TESTING=OFF >/dev/null
   cmake --build build --parallel >/dev/null

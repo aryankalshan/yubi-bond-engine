@@ -35,6 +35,7 @@ could not be checked. Each one is reversible; the "Where" column says what to ch
 | I5 | Prices, accrued interest and cash flows are always per 100 original face, whatever `face` the contract states. | Prompt requirement; avoids factor confusion on amortizers. |
 | I6 | Coupon rates must be zero or positive. Yields and spreads may be negative. | Negative-coupon notes are outside the supported instrument set. |
 | I7 | Dates are limited to years 1900–2299. | Bounded, documented domain. |
+| I8 | Input files are UTF-8; a leading UTF-8 byte-order mark is ignored. UTF-16/32 files are refused with `INVALID_ENCODING`. | Windows editors and PowerShell add byte-order marks; RFC 8259 allows ignoring one. |
 
 ## Schedules and day counts
 
@@ -59,6 +60,7 @@ could not be checked. Each one is reversible; the "Where" column says what to ch
 | E5 | Settlement before issue is an error. Settlement with no remaining cash returns status `CLOSED` with no yield or risk. | Prompt requirement. |
 | E6 | Settlement may be any date, including a weekend or holiday; it is not checked against a calendar or a T+n rule. | No settlement-cycle rule was specified. |
 | E7 | Principal that is contractually due but not yet paid stays in both dirty and clean price (it is not accrued interest). | It is cash the buyer receives, not interest. |
+| E8 | Ex-coupon days must be 0–60 and shorter than every coupon period, including short stubs; otherwise the bond is rejected as `UNSUPPORTED_TERMS`. | One entitlement rule for the whole bond; per-period exceptions are not implemented. |
 
 ## Yields, curves, spreads and risk
 
@@ -72,7 +74,7 @@ could not be checked. Each one is reversible; the "Where" column says what to ch
 | V6 | Z-spread is a constant continuously compounded spread on the curve's zero rates. | Preserves log-linear interpolation. |
 | V7 | Yield risk shocks the quoted yield; curve risk shocks continuously compounded zero rates in parallel. Both are on dirty price; DV01 is positive when price falls as rates rise. | Reported with the basis named. |
 | V8 | Curve-shape shocks are piecewise-linear in tenor, flat beyond the end points, applied at curve pillars and then re-interpolated. | Simple and exactly reproducible. |
-| V9 | Curve pillar rates above 100% in magnitude are treated as a unit mistake; scenario shocks are limited to ±100,000 bp. | Catches percent-as-decimal errors. |
+| V9 | Curve pillar rates above 100% in magnitude are treated as a unit mistake; scenario shocks are limited to ±100,000 bp. This broad stress domain can produce very large finite valuations. A `complete` result means no calculation failed, not that its economic assumptions are plausible. | Numeric/unit bounds are separate from economic judgment. |
 
 ## Demand and auction
 

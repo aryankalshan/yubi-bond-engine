@@ -97,6 +97,23 @@ class Cli(unittest.TestCase):
         self.assertEqual(run("analyze", "--bonds").returncode, 1)
         self.assertEqual(self.analyze(None, None, "--yield", "abc").returncode, 1)
         self.assertEqual(self.analyze(None, None, "--yield", "0.1", "--clean", "99").returncode, 1)
+        # Encodings written by Windows tools: a UTF-8 byte-order mark is accepted and
+        # gives the same result; UTF-16 is refused with a message that names it.
+        raw = (EXAMPLES / "bonds.json").read_bytes()
+        bom = self.dir / "bom.json"
+        bom.write_bytes(b"\xef\xbb\xbf" + raw)
+        p = self.analyze(bonds=bom)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout, self.analyze().stdout)
+        for encoding, prefix in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff"),
+                                 ("utf-32-le", b"\xff\xfe\x00\x00"), ("utf-32-be", b"\x00\x00\xfe\xff")):
+            for marker in (prefix, b""):
+                wide = self.dir / "wide.json"
+                wide.write_bytes(marker + raw.decode("utf-8").encode(encoding))
+                p = self.analyze(bonds=wide)
+                self.assertEqual((p.returncode, p.stdout), (1, ""), (encoding, bool(marker)))
+                self.assertIn("INVALID_ENCODING", p.stderr)
+                self.assertIn("UTF-8", p.stderr)
 
     def test_curve_rejections(self):
         base = load("market.json")
