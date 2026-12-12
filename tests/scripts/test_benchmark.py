@@ -53,6 +53,17 @@ class Benchmark(unittest.TestCase):
         self.assertIsNone(result["peak_rss_mib"])
         self.assertAlmostEqual(result["wall_seconds_median"], 0.15)
         self.assertEqual(result["output_mib"], 64 / 2**20)
+        self.assertEqual(result["samples_seconds"], [0.2, 0.1])
+        self.assertEqual(result["wall_seconds_median_interval"]["ci95"], [0.1, 0.2])
+        self.assertEqual(benchmark.median_interval([3, 3, 3])["ci95"], [3, 3])
+        varied = benchmark.median_interval([1, 2, 4, 8, 16])
+        self.assertEqual(varied, benchmark.median_interval([1, 2, 4, 8, 16]))
+        self.assertLessEqual(varied["ci95"][0], varied["median"])
+        self.assertGreaterEqual(varied["ci95"][1], varied["median"])
+        for values in ([], [float("nan")], [float("inf")], [0]):
+            with self.assertRaises(ValueError):
+                benchmark.median_interval(values)
+        self.assertGreaterEqual(benchmark.WORKLOADS["stress"][2], 20)
 
 
 if __name__ == "__main__":

@@ -190,11 +190,16 @@ double percentile(std::vector<double> v, double p) {
 }
 
 void write_distribution(json::Writer& w, const char* key, const std::vector<double>& samples,
-                        const char* unit) {
+                        const char* unit, bool raw_samples = false) {
   w.key(key).begin_object();
   w.field("unit", unit).field("samples", static_cast<int>(samples.size()));
   w.field("p50", percentile(samples, 50)).field("p95", percentile(samples, 95));
   w.field("p99", percentile(samples, 99));
+  if (raw_samples) {
+    w.key("samples_ms").begin_array();
+    for (double sample : samples) w.value(sample);
+    w.end_array();
+  }
   w.end_object();
 }
 
@@ -372,7 +377,7 @@ int cmd_bench(const std::vector<std::string>& argv, std::ostream& out, std::ostr
                       const PhaseTimes& phases) {
     w.key(key).begin_object();
     w.field("workers", static_cast<int>(count));
-    write_distribution(w, "compute_only", ms, "ms");
+    write_distribution(w, "compute_only", ms, "ms", true);
     w.field("last_run_setup_ms", phases.setup_ms);
     w.field("last_run_valuation_ms", phases.valuation_ms);
     w.field("last_run_aggregation_ms", phases.aggregation_ms);

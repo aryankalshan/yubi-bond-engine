@@ -175,6 +175,10 @@ class Cli(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         doc = json.loads(p.stdout)
         self.assertLess(doc["reference_mode"]["max_abs_dirty_price_difference_per_100"], 1e-10)
+        for key in ("single_worker", "multi_worker"):
+            samples = doc[key]["compute_only"]["samples_ms"]
+            self.assertEqual(len(samples), 2)
+            self.assertTrue(all(isinstance(v, (int, float)) and v > 0 for v in samples))
 
     def test_duplicate_bond_id_is_never_guessed(self):
         doc = load("bonds.json")

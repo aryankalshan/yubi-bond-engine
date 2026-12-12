@@ -60,34 +60,27 @@ All 17 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-Recorded baseline: Ubuntu 24.04, GCC 13.3, two Xeon 2.1 GHz vCPUs, 7.8 GiB RAM;
-seeded portfolios average approximately 28 cash flows. These are original measurements,
-not a fresh stress-benchmark run.
+Measured 13 December 2026: i5-1335U, 12 Docker CPUs, 3.67 GiB VM RAM, Ubuntu 24.04/GCC 13.3;
+financial core O2, CLI O1, contraction off. Seeded portfolios average approximately 28 cash flows.
+Median [95% bootstrap CI], 2,000 resamples, seed 20261212; standard/stress use 30/20 samples.
 
-| Measure | Result |
-|---|---|
-| Curve price/risk p50/p95/p99, 100k samples | 0.63/2.1/2.9 microseconds |
-| 10k positions x 100 scenarios, 1/2 workers, 30 runs | 235/141 ms median |
-| 10k x 1,000, 1/2 workers, 9 runs | 2.38/1.18 s median |
-| Stress end-to-end, 2 workers | 1.39 s; 395 MiB peak |
+| Workload | 1 worker | 2 workers | 4 workers | 8 workers |
+|---|---|---|---|---|
+| 10k×100, ms | 280.67 [261.68–311.57] | 190.44 [173.96–208.72] | 170.29 [158.51–188.49] | 104.73 [99.30–108.74] |
+| 10k×1000, s | 2.06 [1.97–2.22] | 1.52 [1.29–1.65] | 1.79 [1.63–2.07] | 1.11 [1.04–1.26] |
 
-Matching QuantLib cases agree within 1e-8 price tolerance. Dependencies are frozen
-by base digest, archive snapshot, exact versions, and wheel hashes.
-Cold Docker build plus offline samples took 134.6 seconds from clean committed
-sources and an empty builder, including base/package downloads and image import;
-Docker/builder startup is excluded. Host: i5-1335U, 12 Docker CPUs, 3.67 GiB RAM.
-The Linux/amd64 build groups sources, keeps the financial core at O2, and uses O1
-for CLI/reporting. Timings depend on network and hardware; records are in
-docs/startup-validation.json and docs/BENCHMARKS.md.
+Worker results are bit-identical; reference differences are below 1e-8. Raw samples, throughput,
+power conditions and end-to-end intervals are in docs/benchmark_results.json. Dependency versions and hashes remain frozen.
+
+Cold build results are recorded in docs/startup-validation.json; final repeat timings are refreshed before release.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-Dense results simplify per-position reports but use 32 bytes per position/scenario.
-At 10x stress scale, the matrix approaches 3 GiB; projected compute is approximately
-11 seconds on two workers. Aggregate during valuation, retain detailed rows on demand,
-then add cores and vectorized exponentials. Parsing dominates smaller jobs;
-valuation dominates stress jobs. Floating, callable, inflation-linked, and defaultable
-instruments are outside scope.
+Dense results cost 32 bytes per position/scenario: 100 million pairs need 2.98 GiB per matrix.
+The 10× compute projection is 15.16 seconds on two workers; it was not measured
+because 12 GiB free RAM was unavailable. Benchmark comparison retains multiple matrices.
+Streaming totals would reduce memory; parsing, output and contention limit linear scaling.
+Floating-rate and embedded-option instruments remain outside scope.
 
 ## 8. AI Assistance Audit Log
 
