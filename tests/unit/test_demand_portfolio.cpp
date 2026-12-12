@@ -224,17 +224,38 @@ TEST(empty_portfolio_and_closed_positions) {
 }
 
 TEST(overflowing_shock_is_flagged_not_serialised) {
-  World w = make_world(3);
-  Scenario wild;
-  wild.id = "wild";
-  wild.parallel_bp = -1e7;  // far beyond what the file loader accepts: overflows exp()
-  w.scenarios.push_back(wild);
-  const PortfolioResult r = run_portfolio(w.positions, w.scenarios, w.market, 1);
-  CHECK(!r.complete);
+  for (double bp : {-1e7, -99999.0, 100000.0}) {
+    World w = make_world(3);
+    Scenario wild;
+    wild.id = "wild";
+    wild.parallel_bp = bp;
+    w.scenarios.push_back(wild);
+    const PortfolioResult r = run_portfolio(w.positions, w.scenarios, w.market, 1);
+    CHECK(!r.complete);
+    for (size_t i = 0; i < w.positions.size(); ++i) {
+      CHECK(r.values[i * 5].ok);
+      const ScenarioValue& v = r.values[i * 5 + 4];
+      CHECK(!v.ok && v.value == 0.0);
+    }
+    for (const CurrencyTotal& total : r.scenario_totals[4]) {
+      CHECK(total.failed > 0 && total.included == 0);
+    }
+  }
+  World w = make_world(6);
+  Scenario usd;
+  usd.id = "usd-invalid";
+  usd.currency = "USD";
+  usd.parallel_bp = -99999;
+  const PortfolioResult filtered = run_portfolio(w.positions, {usd}, w.market, 4);
+  CHECK(!filtered.complete);
   for (size_t i = 0; i < w.positions.size(); ++i) {
-    CHECK(r.values[i * 5].ok);
-    const ScenarioValue& v = r.values[i * 5 + 4];
-    CHECK(!v.ok && v.value == 0.0);
+    CHECK(filtered.values[i].ok == (filtered.positions[i].currency != "USD"));
+  }
+  for (double rate : {kMinSpread, kMaxSpread}) {
+    World boundary = make_world(3);
+    for (Curve& c : boundary.market.curves)
+      for (size_t k = 1; k < c.times.size(); ++k) c.log_df[k] = -rate * c.times[k];
+    CHECK(run_portfolio(boundary.positions, {Scenario{}}, boundary.market, 1).complete);
   }
 }
 

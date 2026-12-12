@@ -183,8 +183,20 @@ PortfolioResult run_portfolio(const std::vector<Position>& positions,
 
   // Shocked curve nodes, shared by every position on that curve.
   std::vector<std::vector<std::vector<double>>> shocked(ns);
+  std::vector<std::vector<bool>> curve_in_domain(ns);
   for (size_t j = 0; j < ns; ++j)
-    for (const Curve& c : market.curves) shocked[j].push_back(shock_curve(c, scenarios[j]).log_df);
+    for (const Curve& c : market.curves) {
+      auto nodes = shock_curve(c, scenarios[j]).log_df;
+      bool valid = true;
+      for (size_t k = 1; k < c.times.size(); ++k) {
+        // -log_df / t must be in [kMinSpread, kMaxSpread]. Compare in log-DF
+        // space so division round-off cannot reject an inclusive endpoint.
+        valid = valid && std::isfinite(nodes[k]) && nodes[k] >= -kMaxSpread * c.times[k] &&
+                nodes[k] <= -kMinSpread * c.times[k];
+      }
+      curve_in_domain[j].push_back(valid);
+      shocked[j].push_back(std::move(nodes));
+    }
 
   parallel_for(np, workers, [&](size_t i) {
     const Position& p = positions[i];
@@ -212,6 +224,10 @@ PortfolioResult run_portfolio(const std::vector<Position>& positions,
     }
     if (p.closed) return;
     for (size_t j = 0; j < ns; ++j) {
+      if (!curve_in_domain[j][p.curve_index]) {
+        row[j] = ScenarioValue{0, 0, 0, false};
+        continue;
+      }
       const Scenario& s = scenarios[j];
       const std::vector<double>& nodes = shocked[j][p.curve_index];
       const bool applies = !s.currency || *s.currency == r.currency;

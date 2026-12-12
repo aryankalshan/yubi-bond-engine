@@ -195,10 +195,14 @@ class Cli(unittest.TestCase):
         p = self.portfolio(portfolio=self.write("p.json", port))
         self.assertIn(p.returncode, (0, 2), p.stderr)
         self.assert_no_non_finite(p.stdout)
-        scen = {"scenarios": [{"id": "x", "parallel_bp": -100000}]}
-        p = self.portfolio(scenarios=self.write("s.json", scen))
-        self.assertIn(p.returncode, (0, 2), p.stderr)
-        self.assert_no_non_finite(p.stdout)
+        for shock in (-100000, -99999, 100000):
+            scen = {"scenarios": [{"id": "x", "parallel_bp": shock}]}
+            p = self.portfolio(scenarios=self.write("s.json", scen))
+            self.assertEqual(p.returncode, 2, p.stderr)
+            doc = json.loads(p.stdout)
+            self.assertEqual(doc["status"], "partial")
+            self.assertTrue(any(e["code"] == "NON_FINITE_OR_OUT_OF_DOMAIN" for e in doc["errors"]))
+            self.assert_no_non_finite(p.stdout)
 
     def test_partial_book_is_labelled(self):
         p = run("demand", "--book", EXAMPLES / "book_partial.json")

@@ -58,13 +58,13 @@ identify the supported behavior and its rationale.
 |---|---|---|
 | V1 | Yield is compounded at the coupon frequency (for zero-coupon bonds, at the stated `frequency`). Every period, including the last, is compounded; no money-market simple yield. | One convention. |
 | V2 | Yield time is counted in quasi-coupon periods from settlement to payment date. The part-period uses actual days, except 30/360 bonds which use 30/360 days (`E − A`, as spreadsheet `PRICE` does). | Gives price = par when yield = coupon on a coupon date for ICMA and 30/360 bonds. QuantLib instead chains 30/360 fractions, so it differs when coupon dates are February month-ends (pinned by `test_month_end_30e360_street_convention`). |
-| V3 | Supported yield domain: `-0.99 × frequency ≤ y ≤ 10`. Supported Z-spread domain: `-0.99 ≤ z ≤ 10`. Outside returns a status, not a number. | Bounded numerics. |
+| V3 | Supported yield domain: `-0.99 × frequency ≤ y ≤ 10`. Supported Z-spread and shocked continuously compounded pillar-zero-rate domains: `[-0.99, 10]`. Outside returns a status, not a number. | Bounded numerics. |
 | V4 | Curve time basis is `ACT/365F`, `ACT/360` or `ACT/ACT ISDA`. Discount factor at `as_of` is 1. Pillars must be strictly increasing in file order. No extrapolation. | Additive time bases only. |
 | V5 | Curve prices are values at settlement: `PV / DF(settlement)`. Settlement must not precede `as_of`. | "All quoted values are at settlement". |
 | V6 | Z-spread is a constant continuously compounded spread on the curve's zero rates. | Preserves log-linear interpolation. |
 | V7 | Yield risk shocks the quoted yield; curve risk shocks continuously compounded zero rates in parallel. Both are on dirty price; DV01 is positive when price falls as rates rise. | Reported with the basis named. |
 | V8 | Curve-shape shocks are piecewise-linear in tenor, flat beyond the end points, applied at curve pillars and then re-interpolated. | Simple and exactly reproducible. |
-| V9 | Curve pillar rates above 100% in magnitude are treated as a unit mistake; scenario shocks are limited to ±100,000 bp. This broad stress domain can produce very large finite valuations. A `complete` result means no calculation failed, not that its economic assumptions are plausible. | Numeric/unit bounds are separate from economic judgment. |
+| V9 | Curve input rates above 100% in magnitude are treated as a unit mistake; scenario inputs are limited to ±100,000 bp. If any shocked pillar's continuous zero rate leaves `[-0.99, 10]`, every open valuation on that curve/scenario is `NON_FINITE_OR_OUT_OF_DOMAIN` and totals are incomplete. Other curves/scenarios remain usable. | Reject unsupported stresses even when their valuations would remain finite. |
 
 ## Demand and auction
 
