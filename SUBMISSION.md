@@ -3,7 +3,7 @@
 - **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `ee25dd2978f091e03858d726e41325bc52e895d6` (tested implementation; submit the final documentation tag with identical code)
+- **Target Commit Hash:** `59aa3a7a3fe852946c6b518ff2dfa1ad218f6a1b` (tested implementation; submit the final documentation tag with identical code)
 
 ## 1. Problem Definition
 
@@ -56,7 +56,7 @@ negative ex-coupon accrual, negative yields, closed bonds, tied cutoffs,
 undersubscription, extreme faces/year limits, malformed UTF-8/JSON, and isolated
 position failures. All 101 tests passed on the optimized Linux build; unchanged
 native sources also passed 101 on Windows. Sanitizers passed 51 unit and 20 CLI tests, including 1,000 seeded
-mutations. All 17 desktop/mobile Chrome checks passed.
+mutations. All 18 desktop/mobile Chrome checks passed.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 

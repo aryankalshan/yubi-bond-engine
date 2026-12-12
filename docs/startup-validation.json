@@ -1,10 +1,10 @@
 {
   "date": "2026-12-12",
-  "tested_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
+  "tested_implementation": "59aa3a7a3fe852946c6b518ff2dfa1ad218f6a1b",
   "source_fingerprint": {
     "files": 65,
     "algorithm": "SHA256(sorted path + NUL + SHA256(file bytes; text normalized to LF) + newline)",
-    "sha256": "cde37812c3da729d919b7ee30a4a8b1f81cbc71ea9e759da3e6271d845a32f67"
+    "sha256": "ace1a42e3db04f424020fbc47c2837434e754b8e726c66bbf8b75072b6de3035"
   },
   "cold_evaluation": {
     "command": "docker compose --profile evaluation run --build --rm evaluation",
@@ -13,7 +13,9 @@
     "docker_and_builder_startup_excluded": true,
     "elapsed_seconds": 134.6164621,
     "exit_code": 0,
-    "under_180_seconds": true
+    "under_180_seconds": true,
+    "tested_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
+    "scope": "CLI/build inputs unchanged by dashboard-only quote-date warning"
   },
   "environment": {
     "cpu": "Intel Core i5-1335U",
@@ -55,8 +57,10 @@
     "identical": true
   },
   "browser": {
-    "checks_passed": 17,
-    "console_errors": 0
+    "checks_passed": 18,
+    "console_errors": 0,
+    "platform": "native Windows / Google Chrome",
+    "quote_date_warning_passed": true
   },
   "sanitizers": {
     "address": true,
@@ -73,6 +77,14 @@
       "health_ok": true,
       "engine_exit": 0,
       "clean_price": 101.24999999999994
+    },
+    "latest_adapter_tests_passed": 14,
+    "latest_smoke": {
+      "health": true,
+      "warning_assets_present": true,
+      "future_settlement": "2031-06-13",
+      "yield": 0.075,
+      "engine_exit": 0
     }
   },
   "checksum_rejection": {
@@ -87,5 +99,7 @@
     "Docker Desktop and builder startup excluded",
     "Packaged toolchain targets Linux/amd64; other hosts may use slower emulation",
     "Historical financial benchmark figures were not remeasured as a new stress-performance baseline"
-  ]
+  ],
+  "engine_baseline_implementation": "ee25dd2978f091e03858d726e41325bc52e895d6",
+  "validation_scope": "101-test Linux and Windows baselines, sanitizers and cold timing retained for unchanged engine/build inputs; 14 adapter and 18 browser checks rerun for the quote-date warning."
 }
