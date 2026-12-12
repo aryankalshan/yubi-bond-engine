@@ -16,24 +16,27 @@ COPY docker/ubuntu.sources /etc/apt/sources.list.d/ubuntu.sources
 COPY docker/apt.conf /etc/apt/apt.conf.d/99bondengine-snapshot
 COPY docker/install-packages.sh /usr/local/sbin/bond-install-packages
 
-FROM base AS toolchain
+FROM base AS compiler
 ENV DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
-# Pin the small build tool directly instead of downloading Universe's full index.
-ADD --checksum=sha256:6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/universe/n/ninja-build/ninja-build_1.11.1-2_amd64.deb /tmp/ninja.deb
 RUN test "$TARGETARCH" = amd64 || { echo "Use --platform linux/amd64 for this pinned container toolchain" >&2; exit 1; }
 RUN sh /usr/local/sbin/bond-install-packages \
-      "g++-13=13.3.0-6ubuntu2~24.04.1" "libc6-dev=2.39-0ubuntu8.13" \
+      "g++-13=13.3.0-6ubuntu2~24.04.1" "libc6-dev=2.39-0ubuntu8.13"
+
+FROM compiler AS toolchain
+# Pin the small build tool directly instead of downloading Universe's full index.
+ADD --checksum=sha256:6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/universe/n/ninja-build/ninja-build_1.11.1-2_amd64.deb /tmp/ninja.deb
+RUN sh /usr/local/sbin/bond-install-packages \
       "cmake=3.28.3-1build7" \
  && dpkg -i /tmp/ninja.deb \
  && rm -f /tmp/ninja.deb
 
-FROM toolchain AS build
+FROM compiler AS build
 WORKDIR /app
 COPY CMakeLists.txt ./
 COPY src ./src
-RUN cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++-13 -DBUILD_TESTING=OFF -DBOND_FAST_BUILD=ON \
- && cmake --build build --parallel 6
+COPY docker/build-engine.sh /usr/local/sbin/bond-build-engine
+RUN sh /usr/local/sbin/bond-build-engine
 
 # Not part of the default image: built only with --target verify.
 FROM toolchain AS verify

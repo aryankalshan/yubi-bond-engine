@@ -5,10 +5,11 @@ only from Canonical's immutable `20261210T000000Z` archive snapshot. Direct pack
 versions are exact; transitive packages resolve from that same frozen, signed
 archive. There is no live-mirror fallback. APT index failures fail the build.
 
-Production builds read only the `main` indexes. The small Ninja 1.11.1 package
-is fetched directly from the same snapshot with an explicit SHA-256 checksum,
-avoiding the large Universe index. The optional `verify` target enables Universe
-from `ubuntu-test.sources` for pip and its test-only dependencies.
+Production builds read only the `main` indexes and install GCC plus libc headers;
+they do not download CMake or Ninja. The verification toolchain fetches Ninja 1.11.1
+directly from the same snapshot with its explicit SHA-256 checksum and installs
+pinned CMake. The optional `verify` target enables Universe from
+`ubuntu-test.sources` for pip and its test-only dependencies.
 
 `install-packages.sh` resolves dependencies through APT's signed indexes, then
 uses the recorded SHA-256 values to fetch six archives concurrently, largest
@@ -46,12 +47,14 @@ platform explicitly. For standalone builds on another host architecture, pass
 `--platform linux/amd64` (Docker emulation may be slower). Native C++ builds keep
 their existing host compiler path.
 
-Container builds enable `BOND_FAST_BUILD`: CMake groups small source files to
-avoid repeating standard-library parsing. Pricing, risk, solvers and portfolio
-calculations remain at `-O2`; the command/reporting target uses `-O1`. Floating-point
-contraction stays disabled and fast-math remains off. The CLI build uses six
-workers; verification uses four. Native builds default to the original separate
-translation units and `-O2`; enable the option explicitly if desired.
+The production `build-engine.sh` driver reads the source lists and fast-build
+exclusions from CMakeLists.txt, groups sources in batches of four, and invokes the
+pinned compiler with at most six concurrent jobs. It needs no CMake/Ninja executable.
+Pricing, risk, solvers and portfolio calculations remain at `-O2`; command/reporting
+uses `-O1`. Floating-point contraction stays disabled and fast-math remains off.
+The verification target uses CMake with `BOND_FAST_BUILD` and four workers. Native
+builds retain the original separate translation units and `-O2`; enable the fast
+option explicitly if desired. Production/CMake demo output equality is checked.
 
 Install the optional browser client with:
 

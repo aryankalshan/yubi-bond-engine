@@ -1,6 +1,7 @@
 #!/bin/sh
 # Resolve from signed frozen APT indexes, then fetch independent archives in parallel.
 set -eu
+printf 'bond_phase index_start %s\n' "$(date +%s.%N)"
 apt-get update
 apt-get --yes --no-install-recommends --download-only --print-uris install "$@" > /tmp/bond-package-uris
 apt-cache dumpavail | awk '
@@ -33,6 +34,7 @@ mkdir -p /var/cache/apt/archives/partial
 chown _apt:root /var/cache/apt/archives/partial
 chmod 700 /var/cache/apt/archives/partial
 if [ -s /tmp/bond-package-downloads ]; then
+  printf 'bond_phase download_start %s\n' "$(date +%s.%N)"
   xargs -r -n 3 -P 6 sh -c '
     /usr/lib/apt/apt-helper download-file "$1" "/var/cache/apt/archives/partial/$2" "$3"
   ' download < /tmp/bond-package-downloads
@@ -40,6 +42,9 @@ if [ -s /tmp/bond-package-downloads ]; then
     mv "$archive" /var/cache/apt/archives/
   done
 fi
+printf 'bond_phase download_end %s\n' "$(date +%s.%N)"
+printf 'bond_phase install_start %s\n' "$(date +%s.%N)"
 apt-get --yes --no-install-recommends --no-download install "$@"
+printf 'bond_phase install_end %s\n' "$(date +%s.%N)"
 rm -f /tmp/bond-package-uris /tmp/bond-package-hashes /tmp/bond-package-downloads /tmp/bond-package-download-order
 rm -rf /var/lib/apt/lists/*

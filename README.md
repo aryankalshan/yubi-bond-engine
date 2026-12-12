@@ -34,6 +34,10 @@ an additional interface. See [docker/README.md](docker/README.md) for immutable
 base-image, package-snapshot, exact-version, and Python hash locks, and
 [SUBMISSION.md](SUBMISSION.md) for the technical report.
 
+On Apple Silicon this pinned amd64 build uses emulation; enable Rosetta with Docker
+Desktop's Apple Virtualization framework where available ([Docker settings](https://docs.docker.com/desktop/settings-and-maintenance/settings/)),
+or use `./scripts/evaluate.sh` as the native fallback with a C++20 compiler and CMake installed.
+
 ### Full application: one command
 
 Install Docker Desktop with Linux containers (or Docker Engine with the Compose plugin),

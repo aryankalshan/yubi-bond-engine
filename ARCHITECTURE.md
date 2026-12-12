@@ -89,8 +89,9 @@ The [Dockerfile](Dockerfile) uses multiple build stages:
 | Target | Contents and behavior |
 |---|---|
 | `base` | Digest-pinned Ubuntu, checksum-verified public CA roots, and a fixed signed package snapshot. |
-| `toolchain` | Ubuntu 24.04 with GCC 13, CMake, and Ninja. |
-| `build` | Compiles the C++ engine into a Linux executable. |
+| `compiler` | Ubuntu 24.04 with pinned GCC 13 and libc headers. |
+| `toolchain` | Extends `compiler` with pinned CMake and Ninja for verification. |
+| `build` | Compiles the production executable with the small shell driver and CMake's source lists. |
 | `verify` | Builds and runs the C++ unit, CLI, QuantLib, dashboard API, and benchmark-runner regression suites. QuantLib is a test dependency. Browser automation runs separately. |
 | `cli` | Ubuntu runtime, the compiled executable, and sample JSON files. Runs the full demo by default. |
 | `dashboard` | Extends `cli` with Python and the dashboard assets. Starts the HTTP server on container port 8050 and includes an HTTP health check. |
@@ -130,11 +131,12 @@ documented in [docker/README.md](docker/README.md).
 
 ## Validation boundaries
 
-Container startup uses a frozen Main-only package index, directly hash-pinned
-Ninja, and largest-first parallel SHA-256-verified dependency downloads. The optional
-verification image adds the frozen Universe index. `BOND_FAST_BUILD` groups source
-files for compilation, keeps financial calculations at `-O2`, and compiles the CLI
-at `-O1`. No pricing algorithm or tolerance is relaxed. The packaged image targets
+Container startup uses a frozen Main-only package index and largest-first parallel
+SHA-256-verified dependency downloads. Evaluation builds need no CMake/Ninja download;
+verification retains pinned CMake/Ninja and adds the frozen Universe index. Both
+production and CMake's `BOND_FAST_BUILD` group sources, keep financial calculations
+at `-O2`, and compile CLI/reporting at `-O1`. No pricing algorithm or tolerance is
+relaxed. The packaged image targets
 Linux/amd64; Compose selects that architecture. See [docker/README.md](docker/README.md).
 
 - C++ unit tests cover schedules, conventions, valuation, risk, demand, and portfolio
