@@ -3,7 +3,7 @@
 #   docker build --target verify .                                  # unit, CLI and QuantLib tests
 #   docker compose up --build                                      # browser dashboard
 #
-# Base bytes and the complete Ubuntu archive are frozen. See docker/README.md.
+# Base bytes and the complete Ubuntu archive are frozen. See README.md, Dependency pinning.
 FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS base
 # The minimal Ubuntu image has no CA bundle. Bootstrap public roots from a
 # checksum-verified official package, without disabling TLS or APT signatures.

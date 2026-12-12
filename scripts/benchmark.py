@@ -96,7 +96,7 @@ def end_to_end(engine, directory, detail, workers, runs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", default="build/bondengine")
-    parser.add_argument("--out", default="docs/benchmark_results.json")
+    parser.add_argument("--out", default="out/benchmark_results.json")
     parser.add_argument("--workloads", nargs="+", default=list(WORKLOADS), choices=list(WORKLOADS))
     parser.add_argument("--workers-sweep", nargs="+", type=int, help="worker counts, for example 1 2 4 8")
     parser.add_argument("--environment-file", help="JSON with host RAM/CPU/power/battery conditions")

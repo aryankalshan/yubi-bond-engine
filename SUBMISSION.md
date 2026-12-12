@@ -1,9 +1,9 @@
-# Problem 1 - High-Precision Bond Pricing Engine
+# Problem 1 – High-Precision Bond Pricing Engine
 
-- **Candidate Name:** Aryan | Problem 1 - High-Precision Bond Pricing Engine
+- **Candidate Name:** Aryan
 - **Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 - **GitHub Repository Link:** https://github.com/aryankalshan/yubi-bond-engine
-- **Target Commit Hash:** `4137afc5345885374f6fb417b09bfef4b0b6c239` (tested implementation; submit the final documentation tag with identical code)
+- **Target Commit Hash:** `4137afc5345885374f6fb417b09bfef4b0b6c239` (tested pricing implementation; final submission tag includes repository cleanup)
 
 ## 1. Problem Definition
 
@@ -42,7 +42,7 @@ Dirty price is eligible-payment PV; clean equals dirty minus accrued interest, p
 100 original face. Curves interpolate log discount factors without extrapolation.
 Bracketed Newton solvers use log-price for stability. Prepared portfolio flows store
 amount, time, pillar index, and interpolation weight, avoiding repeated schedule work.
-ARCHITECTURE.md contains the component diagram.
+README.md contains the component diagram and financial conventions.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -69,13 +69,13 @@ Median [95% bootstrap CI], 2,000 resamples, seed 20261212; standard/stress use 3
 | 10k×100, ms | 280.67 [261.68–311.57] | 190.44 [173.96–208.72] | 170.29 [158.51–188.49] | 104.73 [99.30–108.74] |
 | 10k×1000, s | 2.06 [1.97–2.22] | 1.52 [1.29–1.65] | 1.79 [1.63–2.07] | 1.11 [1.04–1.26] |
 
-Worker results are bit-identical; reference differences are below 1e-8. Raw samples, throughput,
-power conditions and end-to-end intervals are in docs/benchmark_results.json. Dependency versions and hashes remain frozen.
+Worker results are bit-identical; reference differences are below 1e-8. Throughput,
+power conditions, end-to-end intervals and reproduction commands are in README.md. Dependency versions and hashes remain frozen.
 
 Six cold builds plus offline samples passed: 12-CPU min/median/max 90.7/106.8/108.8s;
 4-CPU 98.5/100.3/110.5s. Downloads, compilation and image import included; Docker/builder
 startup excluded. Effective RAM: 3.67 GiB; power conditions varied. Evaluation needs
-no CMake/Ninja download. Full records: docs/startup-validation.json.
+no CMake/Ninja download. Measurement conditions: README.md.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

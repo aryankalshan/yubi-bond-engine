@@ -1,15 +1,16 @@
-# bondengine — Yubi Problem 1, High-Precision Bond Pricing Engine
+# Problem 1 – High-Precision Bond Pricing Engine
 
-**Aryan | Project/Problem 1 - High-Precision Bond Pricing Engine | Roll 2023MT10693**
+**Candidate Name:** Aryan
+
+**Institution & Roll Identifier:** Indian Institute of Technology Delhi | 2023MT10693
 
 A deterministic C++20 command-line pricer with an optional browser dashboard.
 It shows where a price comes from
 (dated cash flows and their present values), how it moves under rate and spread shocks,
 and what buyers have bid at each price level.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for component flow,
-[ASSUMPTIONS.md](ASSUMPTIONS.md) for financial conventions and supported limits,
-and [SUBMISSION.md](SUBMISSION.md) for the technical report.
+Architecture, financial conventions, build pins and measurements are documented below.
+The required technical report is [SUBMISSION.md](SUBMISSION.md).
 
 ## Run it
 
@@ -25,7 +26,7 @@ Six fresh-builder runs completed this command in **90.7–110.5 seconds**
 (median **103.6 s**): three at 12 CPUs and three at 4 CPUs. Image/package
 downloads, compilation, image import and all samples are included; Docker/BuildKit
 setup is excluded. See
-[the timing record](docs/startup-validation.json) for conditions; download speed and
+[the measurements below](#empirical-benchmarks) for conditions; download speed and
 host load still affect timings. Containers target Linux/amd64; Compose selects the
 platform automatically. The financial core retains `-O2` and strict floating-point
 settings; the smaller CLI/reporting optimization pass uses `-O1`.
@@ -33,7 +34,7 @@ settings; the smaller CLI/reporting optimization pass uses `-O1`.
 This builds the CLI image, runs every sample workflow end to end with runtime
 networking disabled, and exits successfully only when all sample checks pass.
 It works in Bash, PowerShell 7, and Windows PowerShell 5.1. The dashboard below is
-an additional interface. See [docker/README.md](docker/README.md) for immutable
+an additional interface. See [Dependency pinning](#dependency-pinning) for immutable
 base-image, package-snapshot, exact-version, and Python hash locks, and
 [SUBMISSION.md](SUBMISSION.md) for the technical report.
 
@@ -215,12 +216,34 @@ Optional bond fields: `redemption_roll` (defaults to `coupon_roll`), `day_count_
 | Shocks | parallel and piecewise-linear tenor shifts on zero rates at curve pillars; spread shock added to each position's Z-spread |
 | Demand | midpoint arc elasticity between price levels; uniform clearing price only when fully subscribed; execution VWAP is labelled separately |
 
-Reasoning behind each choice is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
+These conventions make units, entitlement and unsupported cases explicit. Additional boundaries:
+
+- Dates are restricted to 1900–2299. Coupon rates are nonnegative; yields and spreads may be negative.
+- Inputs require explicit coupon roll, day count, end-of-month rule, calendar, currency and frequency.
+- Settlement can be a weekend or holiday; no T+n settlement cycle is inferred. Before issue is an error.
+- With no remaining eligible cash, a bond is `CLOSED` and has no yield or risk. Pending principal remains in price.
+- Ex-coupon days are 0–60 and shorter than every coupon period; only coupons lose entitlement.
+- Shocked continuously compounded pillar rates outside `[-0.99, 10]` produce
+  `NON_FINITE_OR_OUT_OF_DOMAIN`; affected totals are incomplete while other curves/scenarios remain usable.
+- Bid quantities can be zero, never negative. Tied prices use exact parsed equality and fractional pro-rata fills.
+- Negative position face quantities represent shorts. Duplicate position IDs fail later occurrences;
+  duplicate bond IDs fail all dependent positions, and duplicate scenario IDs fail the run.
 
 ## Architecture
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the component diagram, request flow,
-container targets, numerical pipeline, and test boundaries.
+```mermaid
+flowchart TD
+    Browser[Browser: HTML, CSS, JavaScript] -->|HTTP on localhost:8050| Server[Python dashboard/server.py]
+    Server -->|Validated argument list via subprocess| CLI[C++ bondengine CLI]
+    Terminal[Terminal or Docker CLI] --> CLI
+    Files[JSON files in examples or a supplied data folder] --> IO[Input loading and validation]
+    CLI --> IO
+    IO --> Core[Calculation engine: bondcore]
+    Core --> Reports[JSON results and diagnostics]
+    Reports --> CLI
+    CLI -->|stdout, stderr, exit code| Server
+    Server -->|JSON response| Browser
+```
 
 ```
 src/util   strict JSON reader, streaming writer, diagnostics
@@ -250,19 +273,18 @@ reported as `null` when the operating system's `wait4` measurement is unavailabl
 wall time, output size, and engine phase timings are still recorded. CPU affinity
 is used where available, with a CPU-count fallback and a maximum of 256 workers.
 
-| Suite | What it shows | Features |
-|---|---|---|
-| `tests/unit/test_schedule.cpp` | dates, rolls, day counts, stubs, principal, ex-coupon dates | F1–F3 |
-| `tests/unit/test_boundaries.cpp` | supported year limits, extreme face values, strict UTF-8 | F1–F3, N4 |
-| `tests/unit/test_valuation.cpp` | hand fixtures, par, entitlement, monotonicity/convexity, round trips, risk by bumping | F3–F6, N2 |
-| `tests/unit/test_demand_portfolio.cpp` | ladder invariants, ties, zero-shock identity, worker counts, isolation | F7, F8, N1, N4 |
-| `tests/cli/test_cli.py` | diagnostics, partial batches, byte-identical reruns, input mutation fuzzing, the demo | F9, N1, N4 |
-| `tests/dashboard/` | adapter validation and pass-through; browser walkthrough of all three views | F9 |
-| `tests/oracle/test_oracle.py` | QuantLib 1.44: day counts, rolls, cash flows, curve/spread/yield prices, accrued, duration, convexity, shocks | N2 |
-| `tests/scripts/test_benchmark.py` | portable CPU selection, subprocess failures, memory units and unavailable measurements | N3 |
+| Suite | What it shows |
+|---|---|
+| `tests/unit/test_schedule.cpp` | dates, rolls, day counts, stubs, principal, ex-coupon dates |
+| `tests/unit/test_boundaries.cpp` | supported year limits, extreme face values, strict UTF-8 |
+| `tests/unit/test_valuation.cpp` | hand fixtures, par, entitlement, monotonicity/convexity, round trips, risk by bumping |
+| `tests/unit/test_demand_portfolio.cpp` | ladder invariants, ties, zero-shock identity, worker counts, isolation |
+| `tests/cli/test_cli.py` | diagnostics, partial batches, byte-identical reruns, input mutation fuzzing, the demo |
+| `tests/dashboard/` | adapter validation and pass-through; browser walkthrough of all three views |
+| `tests/oracle/test_oracle.py` | QuantLib 1.44: day counts, rolls, cash flows, curve/spread/yield prices, accrued, duration, convexity, shocks |
+| `tests/scripts/test_benchmark.py` | portable CPU selection, subprocess failures, memory units and unavailable measurements |
 
-Results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Feature-by-feature evidence is
-in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
+Measurements and the conditions under which they were collected are recorded below.
 
 ### Verified results
 
@@ -274,14 +296,184 @@ and undefined-behavior sanitizers with 1,000 input mutations.
 
 All six fresh-builder evaluation runs passed the 180-second limit. Setup is
 excluded. Environment, power conditions and measurement details are in
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
-[docs/startup-validation.json](docs/startup-validation.json).
+[Empirical benchmarks](#empirical-benchmarks).
 
 To reproduce the container test suite:
 
 ```sh
 docker build --target verify -t bondengine-verify .
 ```
+
+## Dependency pinning
+
+The Docker build pins the Ubuntu 24.04 base manifest by SHA-256 and reads packages
+only from Canonical's immutable `20261210T000000Z` archive snapshot. Direct package
+versions are exact; transitive packages resolve from that same frozen, signed
+archive. There is no live-mirror fallback. APT index failures fail the build.
+
+Production builds read only the `main` indexes and install GCC plus libc headers;
+they do not download CMake or Ninja. The verification toolchain fetches Ninja 1.11.1
+directly from the same snapshot with its explicit SHA-256 checksum and installs
+pinned CMake. The optional `verify` target enables Universe from
+`ubuntu-test.sources` for pip and its test-only dependencies.
+
+`install-packages.sh` resolves dependencies through APT's signed indexes, then
+uses the recorded SHA-256 values to fetch six archives concurrently, largest
+first. Unknown hashes or download failures stop the build. Installation uses
+`--no-download`, so a missing archive cannot silently fall back to serial network
+access. TLS and signature validation remain enabled.
+
+The minimal base has no public CA bundle. Docker downloads the official
+`ca-certificates_20261130ubuntu0.24.04.1_all.deb` with a fixed SHA-256 checksum and
+extracts its public roots. TLS certificate validation and APT signature/package-hash
+verification remain enabled. The historical snapshot's Release-file expiry is
+ignored because it is intentionally frozen; its signature remains mandatory.
+
+| Dependency | Exact version |
+|---|---|
+| Ubuntu base manifest | `sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391` |
+| GCC C++ compiler | `13.3.0-6ubuntu2~24.04.1` |
+| libc development headers | `2.39-0ubuntu8.13` |
+| CMake | `3.28.3-1build7` |
+| Ninja | `1.11.1-2` |
+| Python | `3.12.3-0ubuntu2.1` |
+| pip | `24.0+dfsg-1ubuntu1.3` |
+| CA certificates | `20261130ubuntu0.24.04.1` |
+| QuantLib test oracle | `1.44`, wheel hashes in `tests/requirements.txt` |
+| Playwright test client | `1.66.0`, wheel hashes in `tests/browser-requirements.txt` |
+| Greenlet test dependency | `3.5.6`, same hash lock |
+
+The C++ engine has no third-party C++ libraries. The dashboard has no pip/npm runtime
+dependencies. Oracle installation uses `--require-hashes --only-binary=:all:`.
+The optional browser suite accepts Chrome using `--chrome`; the browser version is
+recorded with the validation evidence.
+
+The packaged container toolchain targets **Linux/amd64**; Compose selects that
+platform explicitly. For standalone builds on another host architecture, pass
+`--platform linux/amd64` (Docker emulation may be slower). Native C++ builds keep
+their existing host compiler path.
+
+The production `build-engine.sh` driver reads the source lists and fast-build
+exclusions from CMakeLists.txt, groups sources in batches of four, and invokes the
+pinned compiler with at most six concurrent jobs. It needs no CMake/Ninja executable.
+Pricing, risk, solvers and portfolio calculations remain at `-O2`; command/reporting
+uses `-O1`. Floating-point contraction stays disabled and fast-math remains off.
+The verification target uses CMake with `BOND_FAST_BUILD` and four workers. Native
+builds retain the original separate translation units and `-O2`; enable the fast
+option explicitly if desired. Production/CMake demo output equality is checked.
+
+Install the optional browser client with:
+
+```sh
+python -m pip install --require-hashes --only-binary=:all: -r tests/browser-requirements.txt
+```
+
+Updating a digest, snapshot, version, or hash requires rebuilding runtime targets
+and rerunning verification. Host hardware and registry/network latency still affect
+wall-clock startup. This is dependency reproducibility, not a claim of identical
+image metadata or floating-point output across architectures.
+
+Pins and checksums are implemented in `Dockerfile`, `docker/`, and `tests/*requirements.txt`.
+
+## Empirical benchmarks
+
+Measured 13 December 2026. These are recorded measurements; rerunning the procedure produces a new report under `out/`.
+
+### Machine, build and method
+
+Intel Core i5-1335U (10 physical cores, 12 logical processors), Docker Linux/amd64 on Windows 11;
+12 Docker CPUs and 3.67 GiB effective VM RAM. The host has about 8 GB installed RAM.
+Ubuntu 24.04, GCC 13.3.0; financial core `-O2`, CLI/reporting `-O1`, `-ffp-contract=off`, no fast-math.
+Windows power scheme: Balanced; AC was online and the battery charging at the recorded observation.
+
+Seeded workloads use 10,000 positions, approximately 28 eligible cash flows per position,
+and 100 or 1,000 scenarios. Each worker count is measured sequentially. Compute samples include
+setup, valuation, allocation and deterministic aggregation; inputs are already loaded.
+Standard uses 30 repeats, stress 20. The benchmark runner records raw `samples_ms` arrays in its generated JSON report.
+Intervals are 95% percentile bootstrap intervals for the median: 2,000 resamples, seed 20261212.
+For exact resampling reproduction, compute uses recorded sample order; end-to-end uses ascending order.
+They describe this sample window; they do not cover hardware changes, thermal drift or future load.
+
+### Compute and worker scaling
+
+| Workload | Workers | Median ms | 95% CI ms | Samples | M valuations/s | Speedup vs 1 |
+|---|---:|---:|---|---:|---:|---:|
+| standard | 1 | 280.67 | 261.68–311.57 | 30 | 3.56 | 1.00x |
+| standard | 2 | 190.44 | 173.96–208.72 | 30 | 5.25 | 1.47x |
+| standard | 4 | 170.29 | 158.51–188.49 | 30 | 5.87 | 1.65x |
+| standard | 8 | 104.73 | 99.30–108.74 | 30 | 9.55 | 2.68x |
+| stress | 1 | 2060.77 | 1971.06–2216.75 | 20 | 4.85 | 1.00x |
+| stress | 2 | 1515.91 | 1286.00–1646.05 | 20 | 6.60 | 1.36x |
+| stress | 4 | 1786.14 | 1626.27–2071.80 | 20 | 5.60 | 1.15x |
+| stress | 8 | 1108.92 | 1042.20–1257.69 | 20 | 9.02 | 1.86x |
+
+Each run produced bit-identical financial results between its single/multiple-worker paths. Maximum dirty-price difference from the general reference pricer: 0 per 100 face.
+
+### End to end: process start through JSON written
+
+| Workload/detail | Workers | Median s [95% CI] | Runs | Peak RSS MiB | Output MiB | M valuations/s |
+|---|---:|---|---:|---:|---:|---:|
+| standard/totals | 1 | 0.512 [0.484–0.645] | 7 | 103 | 0.02 | 1.95 |
+| standard/totals | 2 | 0.434 [0.402–0.496] | 7 | 121 | 0.02 | 2.30 |
+| standard/totals | 4 | 0.321 [0.313–0.339] | 7 | 121 | 0.02 | 3.11 |
+| standard/totals | 8 | 0.307 [0.299–0.318] | 7 | 120 | 0.02 | 3.25 |
+| standard/full | 8 | 1.073 [1.016–1.180] | 7 | 121 | 114.77 | 0.93 |
+| stress/totals | 1 | 2.205 [2.175–2.530] | 5 | 378 | 0.18 | 4.53 |
+| stress/totals | 2 | 1.708 [1.551–2.086] | 5 | 395 | 0.18 | 5.85 |
+| stress/totals | 4 | 1.293 [1.234–1.484] | 5 | 395 | 0.18 | 7.73 |
+| stress/totals | 8 | 1.269 [1.162–1.425] | 5 | 395 | 0.18 | 7.88 |
+
+End-to-end output goes to a temporary file on the Linux filesystem. These smaller 5/7-run samples
+include process startup, parsing and serialization. Full-detail stress output is intentionally omitted.
+
+### Single-bond latency
+
+Standard workload, last worker-sweep run. One timed call per sample; timer overhead is included.
+
+| Kernel | p50 ns | p95 ns | p99 ns | Samples |
+|---|---:|---:|---:|---:|
+| price_and_risk_kernel | 574 | 1801 | 2292 | 100000 |
+| settle_then_price | 1016 | 6346 | 10057 | 10000 |
+| implied_yield_solve | 535 | 5194 | 7236 | 10000 |
+
+### 10× projection: not measured
+
+100,000 positions × 1,000 scenarios: linear projection from the measured two-worker stress median is **15.16 seconds of compute**. This is a projection, not a measured result.
+One dense result matrix requires 3,200,000,000 bytes (about 2.98 GiB), before schedules, inputs and scratch storage.
+The benchmark retains single/multiple-worker results for comparison, so its memory exceeds one matrix.
+The host did not have the required 12 GiB free. Parsing, output and memory contention can break linear scaling.
+
+### Reproduce
+
+```sh
+python3 scripts/benchmark.py --workers-sweep 1 2 4 8 --workloads standard stress
+```
+
+Use `--environment-file` to include host CPU/RAM/power observations. Linux/macOS child RSS is measured;
+Windows reports RSS as null when unavailable. No third-party statistics package is required.
+
+### Cold build and sample evaluation
+
+Six empty-builder runs of the complete implementation passed the 180-second limit.
+Docker Desktop/builder startup is excluded; base/package downloads, compilation,
+image import and all offline sample workflows are included.
+
+| CPU cap | Runs | Min s | Median s | Max s |
+|---|---:|---:|---:|---:|
+| 12 | 3 | 90.66 | 106.85 | 108.85 |
+| 4 | 3 | 98.46 | 100.25 | 110.49 |
+
+The 4-CPU/4-GiB limits are applied to isolated builders/runtime containers; Docker
+Desktop settings are unchanged. Effective VM memory is only 3.67 GiB. Initial
+baseline runs were on battery; AC was observed later, so before/after is not a
+controlled power comparison. The initial baseline exceeded 180 seconds; the six final measurements are summarized above. The largest unnecessary
+evaluation dependencies, CMake and Ninja, were removed from that build stage;
+verification retains their exact pins. Financial O2, CLI O1 and strict FP remain.
+
+A separate `--no-cache --progress=plain` run records index resolution, archive
+download, installation, compilation/link and image export intervals. Stage durations
+can overlap and do not sum directly to wall time. Downloads/emulation/host load can
+still change startup time; these observations are not universal guarantees.
 
 ## Limits
 
@@ -293,3 +485,11 @@ docker build --target verify -t bondengine-verify .
   and invariants.
 - Portfolio results are held in memory (32 bytes per position × scenario).
 - Determinism is claimed for one build on one platform, not across compilers or CPUs.
+
+## Repository files
+
+The required submission documents are `README.md` and `SUBMISSION.md`, with `Dockerfile`,
+`src/` and `tests/` as specified in the assignment. `CMakeLists.txt`, `compose.yaml`,
+`docker/`, `scripts/`, `examples/` and `dashboard/` supply the build, one-command run,
+sample evaluation and browser interface. Git/Docker ignore rules and line-ending settings
+keep those paths reproducible. The bundled font retains its required license.
